@@ -1,0 +1,12 @@
+<h1>Accept Invitation</h1>
+<%= form_with url: accept_invitation_path(@invitation.token), method: :post do |f| %>
+  <%= f.label :name %>
+  <%= f.text_field :name %>
+  <%= f.label :email %>
+  <%= f.email_field :email, value: @invitation.email %>
+  <%= f.label :password %>
+  <%= f.password_field :password %>
+  <%= f.label :password_confirmation %>
+  <%= f.password_field :password_confirmation %>
+  <%= f.submit 'Join' %>
+<% end %>

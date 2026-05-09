@@ -1,0 +1,28 @@
+<h1><%= @team.name %></h1>
+<p><%= @team.description %></p>
+
+<h2>Members</h2>
+<ul>
+  <% @members.each do |member| %>
+    <li><%= member.name %> (<%= member.role %>)</li>
+  <% end %>
+</ul>
+
+<% if can? :invite_member, @team %>
+  <%= form_with url: invite_member_team_path(@team), method: :post do |f| %>
+    <%= f.label :email %>
+    <%= f.email_field :email %>
+    <%= f.submit 'Invite Member' %>
+  <% end %>
+<% end %>
+
+<h2>Tasks</h2>
+<ul>
+  <% @tasks.each do |task| %>
+    <li><%= task.title %> - Assigned to: <%= task.assigned_to.name %> - Status: <%= task.status %></li>
+  <% end %>
+</ul>
+
+<% if can? :create, Task.new(team: @team) %>
+  <%= link_to 'New Task', new_team_task_path(@team) %>
+<% end %>
