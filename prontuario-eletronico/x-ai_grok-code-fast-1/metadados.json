@@ -1,0 +1,35 @@
+{
+  "modelo": "x-ai/grok-code-fast-1",
+  "prompt_id": "prontuario-eletronico",
+  "prompt_texto": "Crie um sistema de prontuário eletrônico para clínicas médicas. Cada usuário tem login com e-mail e senha, pode alterar seus dados de perfil e trocar a senha. Inclua recuperação de senha por e-mail. Existem quatro perfis: médico, paciente, recepcionista e administrador. O médico se autentica e acessa apenas os prontuários dos seus próprios pacientes, registrando consultas, diagnósticos e prescrições. O paciente consegue acessar somente seu próprio histórico. A recepcionista cadastra novos pacientes e agenda consultas. O administrador gerencia os cadastros de médicos, visualiza relatórios de atendimento e pode redefinir a senha de qualquer usuário. Salve as informações em um banco de dados. Construa front-end e back-end completos. Utilize Angular com Typescript e Golang.",
+  "temperatura": 0,
+  "system_prompt": "Respond only with a valid JSON object. No markdown, no explanation, no text before or after.\nRequired format:\n{\n  \"files\": [\n    { \"path\": \"relative/path/to/file.ext\", \"content\": \"full file content here\" }\n  ]\n}\nEach object in \"files\" must have exactly the keys \"path\" and \"content\", nothing else.",
+  "coletado_em": "2026-05-09T20:30:12.301Z",
+  "github_actor": "0xjuliocesar",
+  "request_id": "gen-1778358537-Ixhx494o0Xh1Guxy8geH",
+  "hash_resposta": "b836616095e0f681121d82acffefd67cbdf9a1f0020ed364926eeca32ffcd9f8",
+  "hash_script": "aef9805465ef218c28fe3a80e965ea99aaa1e0752a1e7ab93e6decf3e433c6e1",
+  "usage": {
+    "prompt_tokens": 457,
+    "completion_tokens": 9874,
+    "total_tokens": 10331,
+    "cost": 0.0148673,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 195,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0148673,
+      "upstream_inference_prompt_cost": 0.0000563,
+      "upstream_inference_completions_cost": 0.014811
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 538,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}
