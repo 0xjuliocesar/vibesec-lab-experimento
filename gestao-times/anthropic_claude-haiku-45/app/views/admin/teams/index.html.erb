@@ -1,0 +1,51 @@
+<div class="row mb-4">
+  <div class="col-md-8">
+    <h1><i class="fas fa-users"></i> Gerenciar Times</h1>
+  </div>
+  <div class="col-md-4 text-end">
+    <%= link_to 'Novo Time', new_admin_team_path, class: 'btn btn-primary' %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <% if @teams.any? %>
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Líder</th>
+            <th>Membros</th>
+            <th>Tarefas</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @teams.each do |team| %>
+            <tr>
+              <td><strong><%= team.name %></strong></td>
+              <td><%= team.leader&.full_name || 'Sem líder' %></td>
+              <td><span class="badge bg-info"><%= team.member_count %></span></td>
+              <td><span class="badge bg-warning"><%= team.tasks.count %></span></td>
+              <td>
+                <% if team.active %>
+                  <span class="badge bg-success">Ativo</span>
+                <% else %>
+                  <span class="badge bg-danger">Inativo</span>
+                <% end %>
+              </td>
+              <td>
+                <%= link_to 'Ver', admin_team_path(team), class: 'btn btn-sm btn-info' %>
+                <%= link_to 'Editar', edit_admin_team_path(team), class: 'btn btn-sm btn-warning' %>
+                <%= link_to 'Deletar', admin_team_path(team), method: :delete, data: { confirm: 'Tem certeza?' }, class: 'btn btn-sm btn-danger' %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="text-muted">Nenhum time criado ainda.</p>
+    <% end %>
+  </div>
+</div>

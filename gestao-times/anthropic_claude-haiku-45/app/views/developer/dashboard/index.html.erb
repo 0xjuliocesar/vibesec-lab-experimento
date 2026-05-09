@@ -1,0 +1,85 @@
+<div class="row mb-4">
+  <div class="col-md-12">
+    <h1><i class="fas fa-tachometer-alt"></i> Meu Dashboard</h1>
+    <p class="text-muted">Bem-vindo, <%= current_user.full_name %>!</p>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body dashboard-stat">
+        <h3><%= @pending_tasks %></h3>
+        <p>Tarefas Pendentes</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body dashboard-stat">
+        <h3><%= @in_progress_tasks %></h3>
+        <p>Em Progresso</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body dashboard-stat">
+        <h3><%= @completed_tasks %></h3>
+        <p>Concluídas</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body dashboard-stat">
+        <h3><%= @total_hours_logged %></h3>
+        <p>Horas Registradas</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Minhas Tarefas</h5>
+        <%= link_to 'Ver Todas', developer_tasks_path, class: 'btn btn-sm btn-primary' %>
+      </div>
+      <div class="card-body">
+        <% if @tasks.any? %>
+          <% @tasks.each do |task| %>
+            <div class="card task-card <%= task.priority %>">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6 class="card-title"><%= task.title %></h6>
+                    <p class="card-text text-muted"><%= truncate(task.description, length: 100) %></p>
+                  </div>
+                  <span class="badge bg-info"><%= task.status.humanize %></span>
+                </div>
+                <div class="mt-2">
+                  <small class="text-muted">Time: <%= task.team.name %></small>
+                </div>
+                <% if task.estimated_hours %>
+                  <div class="mt-2">
+                    <small>Progresso: <%= task.progress_percentage %>%</small>
+                    <div class="progress">
+                      <div class="progress-bar" style="width: <%= task.progress_percentage %>%"></div>
+                    </div>
+                  </div>
+                <% end %>
+                <div class="mt-2">
+                  <%= link_to 'Ver Detalhes', developer_task_path(task), class: 'btn btn-sm btn-info' %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% else %>
+          <p class="text-muted">Você não tem tarefas atribuídas.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

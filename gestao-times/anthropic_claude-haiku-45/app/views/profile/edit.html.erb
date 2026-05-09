@@ -1,0 +1,66 @@
+<div class="row mb-4">
+  <div class="col-md-12">
+    <h1><i class="fas fa-edit"></i> Editar Perfil</h1>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <%= form_with(model: @user, local: true, url: profile_path) do |form| %>
+          <% if @user.errors.any? %>
+            <div class="alert alert-danger">
+              <h4><%= pluralize(@user.errors.count, "erro") %> encontrado:</h4>
+              <ul>
+                <% @user.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <div class="mb-3">
+            <%= form.label :first_name, "Nome" %>
+            <%= form.text_field :first_name, class: 'form-control' %>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :last_name, "Sobrenome" %>
+            <%= form.text_field :last_name, class: 'form-control' %>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :phone, "Telefone" %>
+            <%= form.text_field :phone, class: 'form-control' %>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :bio, "Bio" %>
+            <%= form.text_area :bio, class: 'form-control', rows: 4 %>
+          </div>
+
+          <div class="d-grid gap-2">
+            <%= form.submit "Salvar Alterações", class: 'btn btn-primary btn-lg' %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Alterar Senha</h5>
+      </div>
+      <div class="card-body">
+        <%= form_with(model: @user, local: true, url: profile_path) do |form| %>
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Para alterar sua senha, use a opção de recuperação de senha.
+          </div>
+          <%= link_to 'Recuperar Senha', new_password_reset_path, class: 'btn btn-warning btn-lg w-100' %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

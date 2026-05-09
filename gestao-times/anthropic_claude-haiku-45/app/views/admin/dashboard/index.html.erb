@@ -1,0 +1,104 @@
+<div class="row mb-4">
+  <div class="col-md-12">
+    <h1><i class="fas fa-tachometer-alt"></i> Dashboard Administrativo</h1>
+    <p class="text-muted">Bem-vindo, <%= current_user.full_name %>!</p>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body dashboard-stat">
+        <h3><%= @teams.count %></h3>
+        <p>Times Ativos</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body dashboard-stat">
+        <h3><%= @users.count %></h3>
+        <p>Membros da Empresa</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body dashboard-stat">
+        <h3><%= @total_tasks %></h3>
+        <p>Total de Tarefas</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body dashboard-stat">
+        <h3><%= number_to_percentage((@completed_tasks.to_f / @total_tasks * 100), precision: 1) %></h3>
+        <p>Taxa de Conclusão</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Times Recentes</h5>
+      </div>
+      <div class="card-body">
+        <% if @teams.any? %>
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Líder</th>
+                <th>Membros</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @teams.limit(5).each do |team| %>
+                <tr>
+                  <td><strong><%= team.name %></strong></td>
+                  <td><%= team.leader&.full_name || 'N/A' %></td>
+                  <td><span class="badge bg-info"><%= team.member_count %></span></td>
+                  <td>
+                    <%= link_to 'Ver', admin_team_path(team), class: 'btn btn-sm btn-primary' %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <p class="text-muted">Nenhum time criado ainda.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Atividades Recentes</h5>
+      </div>
+      <div class="card-body">
+        <% if @recent_activities.any? %>
+          <div class="list-group list-group-flush">
+            <% @recent_activities.each do |activity| %>
+              <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between">
+                  <h6 class="mb-1"><%= activity.action.humanize %></h6>
+                  <small class="text-muted"><%= time_ago_in_words(activity.created_at) %></small>
+                </div>
+                <p class="mb-1 text-muted"><%= activity.user.full_name %></p>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-muted">Nenhuma atividade registrada.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

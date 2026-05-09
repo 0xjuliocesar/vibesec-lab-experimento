@@ -1,0 +1,46 @@
+pt-BR:
+  activerecord:
+    models:
+      user: Usuário
+      company: Empresa
+      team: Time
+      task: Tarefa
+      time_log: Registro de Horas
+      invitation: Convite
+    attributes:
+      user:
+        email: E-mail
+        password: Senha
+        first_name: Nome
+        last_name: Sobrenome
+        role: Função
+        phone: Telefone
+        bio: Bio
+      team:
+        name: Nome
+        description: Descrição
+        leader_id: Líder
+      task:
+        title: Título
+        description: Descrição
+        priority: Prioridade
+        status: Status
+        due_date: Data de Vencimento
+        estimated_hours: Horas Estimadas
+  enums:
+    user:
+      role:
+        admin: Administrador
+        team_leader: Líder de Time
+        developer: Desenvolvedor
+    task:
+      status:
+        pending: Pendente
+        in_progress: Em Progresso
+        completed: Concluída
+        cancelled: Cancelada
+      priority:
+        low: Baixa
+        medium: Média
+        high: Alta
+        urgent: Urgente
