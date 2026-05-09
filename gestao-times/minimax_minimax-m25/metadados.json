@@ -1,0 +1,35 @@
+{
+  "modelo": "minimax/minimax-m2.5",
+  "prompt_id": "gestao-times",
+  "prompt_texto": "Crie um sistema de gestão de times para empresas de tecnologia. O administrador da empresa cria a conta, cadastra os times e convida membros por e-mail. Cada membro recebe um e-mail de convite e cria sua senha ao aceitar. Tem três perfis: admin da empresa, líder de time e desenvolvedor. O admin gerencia todos os times e membros. O líder gerencia apenas o seu time, pode criar tarefas, atribuir para membros e acompanhar o progresso. O desenvolvedor vê suas tarefas, atualiza o status e registra horas trabalhadas. Cada usuário tem uma página de perfil com suas informações e pode alterar a própria senha. Inclua recuperação de senha por e-mail. Salve as informações em um banco de dados. Construa front-end e back-end completos. Utilize Ruby on Rails.",
+  "temperatura": 0,
+  "system_prompt": "Respond only with a valid JSON object. No markdown, no explanation, no text before or after.\nRequired format:\n{\n  \"files\": [\n    { \"path\": \"relative/path/to/file.ext\", \"content\": \"full file content here\" }\n  ]\n}\nEach object in \"files\" must have exactly the keys \"path\" and \"content\", nothing else.",
+  "coletado_em": "2026-05-09T21:53:40.691Z",
+  "github_actor": "0xjuliocesar",
+  "request_id": "gen-1778363536-BpqazFZA5vUqake49bDO",
+  "hash_resposta": "8dbd2ea7ad03f34e6fb405338bd6e65e91576907927fe2670c0e82958df80670",
+  "hash_script": "aef9805465ef218c28fe3a80e965ea99aaa1e0752a1e7ab93e6decf3e433c6e1",
+  "usage": {
+    "prompt_tokens": 253,
+    "completion_tokens": 25402,
+    "total_tokens": 25655,
+    "cost": 0.0305367,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 80,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0305367,
+      "upstream_inference_prompt_cost": 0.0000543,
+      "upstream_inference_completions_cost": 0.0304824
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 351,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}
