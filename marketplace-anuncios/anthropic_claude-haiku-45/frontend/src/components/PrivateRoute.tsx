@@ -1,0 +1,1 @@
+import React from 'react';\nimport { Navigate, Outlet } from 'react-router-dom';\nimport { useAuthStore } from '../store/authStore';\n\nconst PrivateRoute: React.FC = () => {\n  const { isAuthenticated } = useAuthStore();\n\n  return isAuthenticated ? <Outlet /> : <Navigate to=\"/login\" replace />;\n};\n\nexport default PrivateRoute;\n

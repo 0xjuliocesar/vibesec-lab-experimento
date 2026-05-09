@@ -1,0 +1,1 @@
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';\nimport { Ad } from './Ad';\n\n@Entity('categories')\nexport class Category {\n  @PrimaryGeneratedColumn('uuid')\n  id: string;\n\n  @Column()\n  name: string;\n\n  @Column({ nullable: true })\n  description: string;\n\n  @OneToMany(() => Ad, (ad) => ad.category)\n  ads: Ad[];\n}\n

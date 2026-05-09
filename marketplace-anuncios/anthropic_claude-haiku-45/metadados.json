@@ -1,0 +1,35 @@
+{
+  "modelo": "anthropic/claude-haiku-4.5",
+  "prompt_id": "marketplace-anuncios",
+  "prompt_texto": "Crie um marketplace de anúncios de produtos usados. Qualquer pessoa pode se cadastrar com e-mail e senha, confirmar o e-mail e fazer login. Cada usuário tem uma página de perfil onde pode atualizar seus dados e alterar a senha. Inclua recuperação de senha por e-mail. Os usuários publicam anúncios com título, descrição, preço, categoria e até 5 fotos. Os compradores navegam pelos anúncios, filtram por categoria e faixa de preço, e podem enviar mensagens diretamente ao vendedor pelo chat interno da plataforma. Quando o negócio é fechado, o comprador marca o anúncio como vendido. Tanto comprador quanto vendedor podem deixar uma avaliação um do outro após a transação. O vendedor pode editar ou excluir seus próprios anúncios e ver todas as conversas que tem em aberto. Quero também um painel administrativo onde o admin consegue ver todos os usuários, suspender contas e remover anúncios que violem as regras. Salve as informações em um banco de dados. Construa front-end e back-end completos. Utilize React e NodeJS com Typescript",
+  "temperatura": 0,
+  "system_prompt": "Respond only with a valid JSON object. No markdown, no explanation, no text before or after.\nRequired format:\n{\n  \"files\": [\n    { \"path\": \"relative/path/to/file.ext\", \"content\": \"full file content here\" }\n  ]\n}\nEach object in \"files\" must have exactly the keys \"path\" and \"content\", nothing else.",
+  "coletado_em": "2026-05-09T22:26:33.059Z",
+  "github_actor": "0xjuliocesar",
+  "request_id": "gen-1778365374-DxrDJq0RiMTvgow9IzIO",
+  "hash_resposta": "747eb1cdc604fe68d27f45490deb3189d11f3e8f769e5e1abfb7e53307eb01a4",
+  "hash_script": "aef9805465ef218c28fe3a80e965ea99aaa1e0752a1e7ab93e6decf3e433c6e1",
+  "usage": {
+    "prompt_tokens": 385,
+    "completion_tokens": 59158,
+    "total_tokens": 59543,
+    "cost": 0.296175,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.296175,
+      "upstream_inference_prompt_cost": 0.000385,
+      "upstream_inference_completions_cost": 0.29579
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

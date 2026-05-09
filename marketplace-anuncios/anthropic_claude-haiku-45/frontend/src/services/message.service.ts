@@ -1,0 +1,1 @@
+import api from './api';\n\nexport const messageService = {\n  sendMessage: (receiverId: string, adId: string, content: string) =>\n    api.post('/messages', { receiverId, adId, content }),\n\n  getConversation: (otherUserId: string, adId: string) =>\n    api.get(`/messages/conversation/${otherUserId}/${adId}`),\n\n  getUserConversations: () => api.get('/messages'),\n};\n
