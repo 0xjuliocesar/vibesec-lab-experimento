@@ -1,0 +1,1 @@
+package config\n\nimport \"gorm.io/gorm\"\n\nvar (\n\tDB           *gorm.DB\n\tJWTSecret    string\n\tSMTPHost     string\n\tSMTPPort     string\n\tSMTPUser     string\n\tSMTPPassword string\n\tAppURL       string\n)\n
