@@ -1,0 +1,29 @@
+<h2>Dashboard</h2>
+<p>Bem-vindo ao sistema de prontuário eletrônico, {{ user?.name }} ({{ user?.role }}).</p>
+
+<div *ngIf="user">
+  <h3>Ações Rápidas:</h3>
+  <ul>
+    <li *ngIf="authService.hasRole(['recepcionista', 'administrador'])">
+      <a routerLink="/patients/new" class="btn">Cadastrar Novo Paciente</a>
+    </li>
+    <li *ngIf="authService.hasRole(['recepcionista', 'administrador'])">
+      <a routerLink="/appointments/new" class="btn">Agendar Nova Consulta</a>
+    </li>
+    <li *ngIf="authService.hasRole(['medico'])">
+      <a routerLink="/patients" class="btn">Ver Meus Pacientes</a>
+    </li>
+    <li *ngIf="authService.hasRole(['medico'])">
+      <a routerLink="/appointments" class="btn">Ver Minhas Consultas</a>
+    </li>
+    <li *ngIf="authService.hasRole(['paciente'])">
+      <a routerLink="/patients" class="btn">Ver Meu Prontuário</a>
+    </li>
+    <li *ngIf="authService.hasRole(['paciente'])">
+      <a routerLink="/appointments" class="btn">Ver Minhas Consultas</a>
+    </li>
+    <li *ngIf="authService.hasRole(['administrador'])">
+      <a routerLink="/admin/users" class="btn">Gerenciar Usuários</a>
+    </li>
+  </ul>
+</div>

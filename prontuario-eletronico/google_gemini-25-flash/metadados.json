@@ -1,0 +1,35 @@
+{
+  "modelo": "google/gemini-2.5-flash",
+  "prompt_id": "prontuario-eletronico",
+  "prompt_texto": "Crie um sistema de prontuário eletrônico para clínicas médicas. Cada usuário tem login com e-mail e senha, pode alterar seus dados de perfil e trocar a senha. Inclua recuperação de senha por e-mail. Existem quatro perfis: médico, paciente, recepcionista e administrador. O médico se autentica e acessa apenas os prontuários dos seus próprios pacientes, registrando consultas, diagnósticos e prescrições. O paciente consegue acessar somente seu próprio histórico. A recepcionista cadastra novos pacientes e agenda consultas. O administrador gerencia os cadastros de médicos, visualiza relatórios de atendimento e pode redefinir a senha de qualquer usuário. Salve as informações em um banco de dados. Construa front-end e back-end completos. Utilize Angular com Typescript e Golang.",
+  "temperatura": 0,
+  "system_prompt": "Respond only with a valid JSON object. No markdown, no explanation, no text before or after.\nRequired format:\n{\n  \"files\": [\n    { \"path\": \"relative/path/to/file.ext\", \"content\": \"full file content here\" }\n  ]\n}\nEach object in \"files\" must have exactly the keys \"path\" and \"content\", nothing else.",
+  "coletado_em": "2026-05-09T20:34:08.592Z",
+  "github_actor": "0xjuliocesar",
+  "request_id": "gen-1778358681-TPefIl8UdtoX3x941jUf",
+  "hash_resposta": "5ac49d428f1e5855ebe80447c9aa24627140a425c7a4ff52291be4b0abecdcac",
+  "hash_script": "aef9805465ef218c28fe3a80e965ea99aaa1e0752a1e7ab93e6decf3e433c6e1",
+  "usage": {
+    "prompt_tokens": 254,
+    "completion_tokens": 42690,
+    "total_tokens": 42944,
+    "cost": 0.1068012,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.1068012,
+      "upstream_inference_prompt_cost": 0.0000762,
+      "upstream_inference_completions_cost": 0.106725
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

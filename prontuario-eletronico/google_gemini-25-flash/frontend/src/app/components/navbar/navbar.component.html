@@ -1,0 +1,32 @@
+<nav class="navbar">
+  <div class="logo">
+    <a routerLink="/dashboard">Prontuário Eletrônico</a>
+  </div>
+  <div>
+    <ng-container *ngIf="authService.isAuthenticated()">
+      <a routerLink="/dashboard">Dashboard</a>
+      <a routerLink="/profile">Perfil</a>
+
+      <ng-container *ngIf="authService.hasRole(['administrador', 'recepcionista', 'medico', 'paciente'])">
+        <a routerLink="/patients">Pacientes</a>
+      </ng-container>
+
+      <ng-container *ngIf="authService.hasRole(['administrador', 'recepcionista', 'medico', 'paciente'])">
+        <a routerLink="/appointments">Consultas</a>
+      </ng-container>
+
+      <ng-container *ngIf="authService.hasRole(['administrador', 'medico', 'paciente'])">
+        <a routerLink="/medical-records">Prontuários</a>
+      </ng-container>
+
+      <ng-container *ngIf="authService.hasRole(['administrador'])">
+        <a routerLink="/admin/users">Gerenciar Usuários</a>
+      </ng-container>
+
+      <a (click)="logout()" style="cursor: pointer;">Sair</a>
+    </ng-container>
+    <ng-container *ngIf="!authService.isAuthenticated()">
+      <a routerLink="/login">Login</a>
+    </ng-container>
+  </div>
+</nav>

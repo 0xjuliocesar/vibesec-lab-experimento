@@ -1,0 +1,72 @@
+<h2>Detalhes do Paciente</h2>
+
+<div *ngIf="patient">
+  <p><strong>ID:</strong> {{ patient.id }}</p>
+  <p><strong>Nome:</strong> {{ patient.name }}</p>
+  <p><strong>Email:</strong> {{ patient.email }}</p>
+  <p><strong>Telefone:</strong> {{ patient.phone }}</p>
+  <p><strong>Data de Nascimento:</strong> {{ patient.date_of_birth | date:'dd/MM/yyyy' }}</p>
+  <p><strong>Gênero:</strong> {{ patient.gender }}</p>
+  <p><strong>Endereço:</strong> {{ patient.address }}</p>
+
+  <div class="action-buttons">
+    <ng-container *ngIf="authService.hasRole(['recepcionista', 'administrador'])">
+      <a [routerLink]="['/patients/edit', patient.id]" class="btn">Editar Paciente</a>
+    </ng-container>
+    <ng-container *ngIf="authService.hasRole(['medico'])">
+      <a [routerLink]="['/medical-records/new', patient.id]" class="btn">Novo Prontuário</a>
+    </ng-container>
+    <a routerLink="/patients" class="btn">Voltar para a Lista</a>
+  </div>
+
+  <h3>Histórico de Consultas</h3>
+  <p *ngIf="patient.appointments && patient.appointments.length === 0">Nenhuma consulta agendada para este paciente.</p>
+  <table *ngIf="patient.appointments && patient.appointments.length > 0">
+    <thead>
+      <tr>
+        <th>Data/Hora</th>
+        <th>Médico</th>
+        <th>Razão</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let appt of patient.appointments">
+        <td>{{ appt.appointment_time | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>{{ appt.doctor?.name }}</td>
+        <td>{{ appt.reason }}</td>
+        <td>{{ appt.status }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Prontuários Médicos</h3>
+  <p *ngIf="patient.medical_records && patient.medical_records.length === 0">Nenhum prontuário médico para este paciente.</p>
+  <table *ngIf="patient.medical_records && patient.medical_records.length > 0">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Médico</th>
+        <th>Diagnóstico</th>
+        <th>Prescrição</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let record of patient.medical_records">
+        <td>{{ record.created_at | date:'dd/MM/yyyy' }}</td>
+        <td>{{ record.doctor?.name }}</td>
+        <td>{{ record.diagnosis }}</td>
+        <td>{{ record.prescription }}</td>
+        <td>
+          <ng-container *ngIf="authService.hasRole(['medico'])">
+            <a [routerLink]="['/medical-records/edit', record.id]" class="btn">Editar</a>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>
+
+<p *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</p>

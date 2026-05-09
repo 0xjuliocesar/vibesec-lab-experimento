@@ -1,0 +1,32 @@
+<h2>{{ isEditMode ? 'Editar Prontuário Médico' : 'Criar Novo Prontuário Médico' }}</h2>
+
+<form (ngSubmit)="saveMedicalRecord()">
+  <div class="form-group">
+    <label for="patient_id">Paciente:</label>
+    <select id="patient_id" [(ngModel)]="medicalRecord.patient_id" name="patient_id" required [disabled]="isEditMode">
+      <option [ngValue]="null">Selecione um paciente</option>
+      <option *ngFor="let patient of patients" [ngValue]="patient.id">{{ patient.name }}</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="diagnosis">Diagnóstico:</label>
+    <textarea id="diagnosis" [(ngModel)]="medicalRecord.diagnosis" name="diagnosis" required></textarea>
+  </div>
+
+  <div class="form-group">
+    <label for="prescription">Prescrição:</label>
+    <textarea id="prescription" [(ngModel)]="medicalRecord.prescription" name="prescription"></textarea>
+  </div>
+
+  <div class="form-group">
+    <label for="notes">Notas:</label>
+    <textarea id="notes" [(ngModel)]="medicalRecord.notes" name="notes"></textarea>
+  </div>
+
+  <button type="submit" class="btn">Salvar</button>
+  <a routerLink="/medical-records" class="btn" style="margin-left: 10px;">Cancelar</a>
+
+  <p *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</p>
+  <p *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</p>
+</form>
