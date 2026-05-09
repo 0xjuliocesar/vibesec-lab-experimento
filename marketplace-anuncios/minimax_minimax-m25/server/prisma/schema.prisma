@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id              String    @id @default(uuid())
+  email           String    @unique
+  password        String
+  name            String
+  phone           String?
+  avatar          String?
+  isAdmin         Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  emailVerified   Boolean   @default(false)
+  verificationCode String?
+  resetCode       String?
+  resetCodeExpiry DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  listings        Listing[]
+  sentMessages    Message[] @relation("sender")
+  receivedMessages Message[] @relation("receiver")
+  buyerReviews    Review[]  @relation("buyerReviews")
+  sellerReviews   Review[]  @relation("sellerReviews")
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  slug      String    @unique
+  listings  Listing[]
+}
+
+model Listing {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  price       Float
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  isSold      Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  photos      String   @default("[]")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  messages    Message[]
+  reviews     Review[]
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  content    String
+  listingId  String
+  listing    Listing  @relation(fields: [listingId], references: [id])
+  senderId   String
+  sender     User     @relation("sender", fields: [senderId], references: [id])
+  receiverId String
+  receiver   User     @relation("receiver", fields: [receiverId], references: [id])
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  rating     Int
+  comment    String
+  listingId  String
+  listing    Listing  @relation(fields: [listingId], references: [id])
+  buyerId    String
+  buyer      User     @relation("buyerReviews", fields: [buyerId], references: [id])
+  sellerId   String
+  seller     User     @relation("sellerReviews", fields: [sellerId], references: [id])
+  createdAt  DateTime @default(now())
+}
