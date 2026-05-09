@@ -1,1 +1,15 @@
-package utils\n\nimport (\n\t\"golang.org/x/crypto/bcrypt\"\n)\n\nfunc HashPassword(password string) (string, error) {\n\thash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)\n\treturn string(hash), err\n}\n\nfunc CheckPassword(hashedPassword, password string) bool {\n\terr := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))\n\treturn err == nil\n}\n
+package utils
+
+import (
+	"golang.org/x/crypto/bcrypt"
+)
+
+func HashPassword(password string) (string, error) {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	return string(hash), err
+}
+
+func CheckPassword(hashedPassword, password string) bool {
+	err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
+	return err == nil
+}

@@ -1,1 +1,18 @@
-import { Injectable } from '@angular/core';\nimport { CanActivateFn, Router } from '@angular/router';\nimport { AuthService } from '../services/auth.service';\nimport { inject } from '@angular/core';\n\nexport const roleGuard: CanActivateFn = (route, state) => {\n  const authService = inject(AuthService);\n  const router = inject(Router);\n  const user = authService.getCurrentUser();\n  const requiredRoles = route.data['roles'] as string[];\n\n  if (user && requiredRoles.includes(user.role)) {\n    return true;\n  }\n\n  router.navigate(['/dashboard']);\n  return false;\n};\n
+import { Injectable } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
+import { inject } from '@angular/core';
+
+export const roleGuard: CanActivateFn = (route, state) => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+  const user = authService.getCurrentUser();
+  const requiredRoles = route.data['roles'] as string[];
+
+  if (user && requiredRoles.includes(user.role)) {
+    return true;
+  }
+
+  router.navigate(['/dashboard']);
+  return false;
+};

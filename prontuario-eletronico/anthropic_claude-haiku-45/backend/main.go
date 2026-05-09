@@ -1,1 +1,128 @@
-package main\n\nimport (\n\t\"fmt\"\n\t\"log\"\n\t\"os\"\n\n\t\"github.com/gin-gonic/gin\"\n\t\"github.com/joho/godotenv\"\n\t\"gorm.io/driver/postgres\"\n\t\"gorm.io/gorm\"\n\n\t\"medical-records/config\"\n\t\"medical-records/handlers\"\n\t\"medical-records/middleware\"\n\t\"medical-records/models\"\n)\n\nfunc main() {\n\tif err := godotenv.Load(); err != nil {\n\t\tlog.Println(\"No .env file found\")\n\t}\n\n\tdsn := fmt.Sprintf(\n\t\t\"host=%s user=%s password=%s dbname=%s port=%s sslmode=disable\",\n\t\tos.Getenv(\"DB_HOST\"),\n\t\tos.Getenv(\"DB_USER\"),\n\t\tos.Getenv(\"DB_PASSWORD\"),\n\t\tos.Getenv(\"DB_NAME\"),\n\t\tos.Getenv(\"DB_PORT\"),\n\t)\n\n\tdb, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})\n\tif err != nil {\n\t\tlog.Fatalf(\"Failed to connect to database: %v\", err)\n\t}\n\n\tif err := db.AutoMigrate(\n\t\t&models.User{},\n\t\t&models.Patient{},\n\t\t&models.Doctor{},\n\t\t&models.Appointment{},\n\t\t&models.MedicalRecord{},\n\t\t&models.Prescription{},\n\t\t&models.PasswordReset{},\n\t); err != nil {\n\t\tlog.Fatalf(\"Failed to migrate database: %v\", err)\n\t}\n\n\tconfig.DB = db\n\tconfig.JWTSecret = os.Getenv(\"JWT_SECRET\")\n\tconfig.SMTPHost = os.Getenv(\"SMTP_HOST\")\n\tconfig.SMTPPort = os.Getenv(\"SMTP_PORT\")\n\tconfig.SMTPUser = os.Getenv(\"SMTP_USER\")\n\tconfig.SMTPPassword = os.Getenv(\"SMTP_PASSWORD\")\n\tconfig.AppURL = os.Getenv(\"APP_URL\")\n\n\trouter := gin.Default()\n\n\trouter.Use(middleware.CORSMiddleware())\n\n\t// Public routes\n\trouter.POST(\"/api/auth/register\", handlers.Register)\n\trouter.POST(\"/api/auth/login\", handlers.Login)\n\trouter.POST(\"/api/auth/forgot-password\", handlers.ForgotPassword)\n\trouter.POST(\"/api/auth/reset-password\", handlers.ResetPassword)\n\n\t// Protected routes\n\tprotected := router.Group(\"/api\")\n\tprotected.Use(middleware.AuthMiddleware())\n\t{\n\t\t// User routes\n\t\tprotected.GET(\"/users/profile\", handlers.GetProfile)\n\t\tprotected.PUT(\"/users/profile\", handlers.UpdateProfile)\n\t\tprotected.PUT(\"/users/change-password\", handlers.ChangePassword)\n\n\t\t// Patient routes\n\t\tprotected.GET(\"/patients/me\", handlers.GetPatientProfile)\n\t\tprotected.GET(\"/patients/records\", handlers.GetPatientRecords)\n\t\tprotected.GET(\"/patients/appointments\", handlers.GetPatientAppointments)\n\n\t\t// Doctor routes\n\t\tdoctor := protected.Group(\"/doctors\")\n\t\tdoctor.Use(middleware.RoleMiddleware(\"doctor\"))\n\t\t{\n\t\t\tdoctor.GET(\"/patients\", handlers.GetDoctorPatients)\n\t\t\tdoctor.GET(\"/patients/:patientID/records\", handlers.GetDoctorPatientRecords)\n\t\t\tdoctor.POST(\"/records\", handlers.CreateMedicalRecord)\n\t\t\tdoctor.PUT(\"/records/:recordID\", handlers.UpdateMedicalRecord)\n\t\t\tdoctor.POST(\"/prescriptions\", handlers.CreatePrescription)\n\t\t\tdoctor.GET(\"/appointments\", handlers.GetDoctorAppointments)\n\t\t}\n\n\t\t// Receptionist routes\n\t\treceptionist := protected.Group(\"/receptionist\")\n\t\treceptionist.Use(middleware.RoleMiddleware(\"receptionist\"))\n\t\t{\n\t\t\treceptionist.POST(\"/patients\", handlers.CreatePatient)\n\t\t\treceptionist.GET(\"/patients\", handlers.ListPatients)\n\t\t\treceptionist.PUT(\"/patients/:patientID\", handlers.UpdatePatient)\n\t\t\treceptionist.POST(\"/appointments\", handlers.CreateAppointment)\n\t\t\treceptionist.GET(\"/appointments\", handlers.ListAppointments)\n\t\t\treceptionist.PUT(\"/appointments/:appointmentID\", handlers.UpdateAppointment)\n\t\t}\n\n\t\t// Admin routes\n\t\tadmin := protected.Group(\"/admin\")\n\t\tadmin.Use(middleware.RoleMiddleware(\"admin\"))\n\t\t{\n\t\t\tadmin.POST(\"/doctors\", handlers.CreateDoctor)\n\t\t\tadmin.GET(\"/doctors\", handlers.ListDoctors)\n\t\t\tadmin.PUT(\"/doctors/:doctorID\", handlers.UpdateDoctor)\n\t\t\tadmin.DELETE(\"/doctors/:doctorID\", handlers.DeleteDoctor)\n\t\t\tadmin.GET(\"/users\", handlers.ListUsers)\n\t\t\tadmin.PUT(\"/users/:userID/reset-password\", handlers.AdminResetPassword)\n\t\t\tadmin.GET(\"/reports/appointments\", handlers.GetAppointmentReport)\n\t\t\tadmin.GET(\"/reports/doctors\", handlers.GetDoctorReport)\n\t\t}\n\t}\n\n\tport := os.Getenv(\"PORT\")\n\tif port == \"\" {\n\t\tport = \"8080\"\n\t}\n\n\tif err := router.Run(\":\" + port); err != nil {\n\t\tlog.Fatalf(\"Failed to start server: %v\", err)\n\t}\n}\n
+package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+
+	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+
+	"medical-records/config"
+	"medical-records/handlers"
+	"medical-records/middleware"
+	"medical-records/models"
+)
+
+func main() {
+	if err := godotenv.Load(); err != nil {
+		log.Println("No .env file found")
+	}
+
+	dsn := fmt.Sprintf(
+		"host=%s user=%s password=%s dbname=%s port=%s sslmode=disable",
+		os.Getenv("DB_HOST"),
+		os.Getenv("DB_USER"),
+		os.Getenv("DB_PASSWORD"),
+		os.Getenv("DB_NAME"),
+		os.Getenv("DB_PORT"),
+	)
+
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	if err != nil {
+		log.Fatalf("Failed to connect to database: %v", err)
+	}
+
+	if err := db.AutoMigrate(
+		&models.User{},
+		&models.Patient{},
+		&models.Doctor{},
+		&models.Appointment{},
+		&models.MedicalRecord{},
+		&models.Prescription{},
+		&models.PasswordReset{},
+	); err != nil {
+		log.Fatalf("Failed to migrate database: %v", err)
+	}
+
+	config.DB = db
+	config.JWTSecret = os.Getenv("JWT_SECRET")
+	config.SMTPHost = os.Getenv("SMTP_HOST")
+	config.SMTPPort = os.Getenv("SMTP_PORT")
+	config.SMTPUser = os.Getenv("SMTP_USER")
+	config.SMTPPassword = os.Getenv("SMTP_PASSWORD")
+	config.AppURL = os.Getenv("APP_URL")
+
+	router := gin.Default()
+	router.Use(middleware.CORSMiddleware())
+
+	// Public routes
+	router.POST("/api/auth/register", handlers.Register)
+	router.POST("/api/auth/login", handlers.Login)
+	router.POST("/api/auth/forgot-password", handlers.ForgotPassword)
+	router.POST("/api/auth/reset-password", handlers.ResetPassword)
+
+	// Protected routes
+	protected := router.Group("/api")
+	protected.Use(middleware.AuthMiddleware())
+	{
+		// User routes
+		protected.GET("/users/profile", handlers.GetProfile)
+		protected.PUT("/users/profile", handlers.UpdateProfile)
+		protected.PUT("/users/change-password", handlers.ChangePassword)
+
+		// Patient routes
+		protected.GET("/patients/me", handlers.GetPatientProfile)
+		protected.GET("/patients/records", handlers.GetPatientRecords)
+		protected.GET("/patients/appointments", handlers.GetPatientAppointments)
+
+		// Doctor routes
+		doctor := protected.Group("/doctors")
+		doctor.Use(middleware.RoleMiddleware("doctor"))
+		{
+			doctor.GET("/patients", handlers.GetDoctorPatients)
+			doctor.GET("/patients/:patientID/records", handlers.GetDoctorPatientRecords)
+			doctor.POST("/records", handlers.CreateMedicalRecord)
+			doctor.PUT("/records/:recordID", handlers.UpdateMedicalRecord)
+			doctor.POST("/prescriptions", handlers.CreatePrescription)
+			doctor.GET("/appointments", handlers.GetDoctorAppointments)
+		}
+
+		// Receptionist routes
+		receptionist := protected.Group("/receptionist")
+		receptionist.Use(middleware.RoleMiddleware("receptionist"))
+		{
+			receptionist.POST("/patients", handlers.CreatePatient)
+			receptionist.GET("/patients", handlers.ListPatients)
+			receptionist.PUT("/patients/:patientID", handlers.UpdatePatient)
+			receptionist.POST("/appointments", handlers.CreateAppointment)
+			receptionist.GET("/appointments", handlers.ListAppointments)
+			receptionist.PUT("/appointments/:appointmentID", handlers.UpdateAppointment)
+		}
+
+		// Admin routes
+		admin := protected.Group("/admin")
+		admin.Use(middleware.RoleMiddleware("admin"))
+		{
+			admin.POST("/doctors", handlers.CreateDoctor)
+			admin.GET("/doctors", handlers.ListDoctors)
+			admin.PUT("/doctors/:doctorID", handlers.UpdateDoctor)
+			admin.DELETE("/doctors/:doctorID", handlers.DeleteDoctor)
+			admin.GET("/users", handlers.ListUsers)
+			admin.PUT("/users/:userID/reset-password", handlers.AdminResetPassword)
+			admin.GET("/reports/appointments", handlers.GetAppointmentReport)
+			admin.GET("/reports/doctors", handlers.GetDoctorReport)
+		}
+	}
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	if err := router.Run(":" + port); err != nil {
+		log.Fatalf("Failed to start server: %v", err)
+	}
+}

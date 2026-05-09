@@ -1,1 +1,52 @@
-import { Injectable } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { Observable } from 'rxjs';\n\n@Injectable({\n  providedIn: 'root'\n})\nexport class DoctorService {\n  private apiUrl = 'http://localhost:8080/api';\n\n  constructor(private http: HttpClient) {}\n\n  getPatients(): Observable<any> {\n    return this.http.get(`${this.apiUrl}/doctors/patients`);\n  }\n\n  getPatientRecords(patientId: string): Observable<any> {\n    return this.http.get(`${this.apiUrl}/doctors/patients/${patientId}/records`);\n  }\n\n  createMedicalRecord(data: any): Observable<any> {\n    return this.http.post(`${this.apiUrl}/doctors/records`, data);\n  }\n\n  updateMedicalRecord(recordId: string, data: any): Observable<any> {\n    return this.http.put(`${this.apiUrl}/doctors/records/${recordId}`, data);\n  }\n\n  createPrescription(data: any): Observable<any> {\n    return this.http.post(`${this.apiUrl}/doctors/prescriptions`, data);\n  }\n\n  getAppointments(): Observable<any> {\n    return this.http.get(`${this.apiUrl}/doctors/appointments`);\n  }\n\n  createDoctor(data: any): Observable<any> {\n    return this.http.post(`${this.apiUrl}/admin/doctors`, data);\n  }\n\n  listDoctors(): Observable<any> {\n    return this.http.get(`${this.apiUrl}/admin/doctors`);\n  }\n\n  updateDoctor(doctorId: string, data: any): Observable<any> {\n    return this.http.put(`${this.apiUrl}/admin/doctors/${doctorId}`, data);\n  }\n\n  deleteDoctor(doctorId: string): Observable<any> {\n    return this.http.delete(`${this.apiUrl}/admin/doctors/${doctorId}`);\n  }\n}\n
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class DoctorService {
+  private apiUrl = 'http://localhost:8080/api';
+
+  constructor(private http: HttpClient) {}
+
+  getPatients(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/doctors/patients`);
+  }
+
+  getPatientRecords(patientId: string): Observable<any> {
+    return this.http.get(`${this.apiUrl}/doctors/patients/${patientId}/records`);
+  }
+
+  createMedicalRecord(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/doctors/records`, data);
+  }
+
+  updateMedicalRecord(recordId: string, data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/doctors/records/${recordId}`, data);
+  }
+
+  createPrescription(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/doctors/prescriptions`, data);
+  }
+
+  getAppointments(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/doctors/appointments`);
+  }
+
+  createDoctor(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/admin/doctors`, data);
+  }
+
+  listDoctors(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/admin/doctors`);
+  }
+
+  updateDoctor(doctorId: string, data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/admin/doctors/${doctorId}`, data);
+  }
+
+  deleteDoctor(doctorId: string): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/admin/doctors/${doctorId}`);
+  }
+}

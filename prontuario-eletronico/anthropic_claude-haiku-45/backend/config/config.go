@@ -1,1 +1,13 @@
-package config\n\nimport \"gorm.io/gorm\"\n\nvar (\n\tDB           *gorm.DB\n\tJWTSecret    string\n\tSMTPHost     string\n\tSMTPPort     string\n\tSMTPUser     string\n\tSMTPPassword string\n\tAppURL       string\n)\n
+package config
+
+import "gorm.io/gorm"
+
+var (
+	DB           *gorm.DB
+	JWTSecret    string
+	SMTPHost     string
+	SMTPPort     string
+	SMTPUser     string
+	SMTPPassword string
+	AppURL       string
+)

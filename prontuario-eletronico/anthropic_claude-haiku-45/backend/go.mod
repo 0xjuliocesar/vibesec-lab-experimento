@@ -1,1 +1,14 @@
-module medical-records\n\ngo 1.21\n\nrequire (\n\tgithub.com/gin-gonic/gin v1.9.1\n\tgithub.com/golang-jwt/jwt/v5 v5.0.0\n\tgithub.com/joho/godotenv v1.5.1\n\tgolang.org/x/crypto v0.14.0\n\tgorm.io/driver/postgres v1.5.2\n\tgorm.io/gorm v1.25.4\n\tgithub.com/google/uuid v1.3.0\n\tgithub.com/go-mail/mail/v2 v2.3.0\n)\n
+module medical-records
+
+go 1.21
+
+require (
+	github.com/gin-gonic/gin v1.9.1
+	github.com/golang-jwt/jwt/v5 v5.0.0
+	github.com/joho/godotenv v1.5.1
+	golang.org/x/crypto v0.14.0
+	gorm.io/driver/postgres v1.5.2
+	gorm.io/gorm v1.25.4
+	github.com/google/uuid v1.3.0
+	github.com/go-mail/mail/v2 v2.3.0
+)

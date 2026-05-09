@@ -1,1 +1,87 @@
-import { Component } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { FormsModule } from '@angular/forms';\nimport { Router, RouterLink } from '@angular/router';\nimport { AuthService } from '../../services/auth.service';\n\n@Component({\n  selector: 'app-register',\n  standalone: true,\n  imports: [CommonModule, FormsModule, RouterLink],\n  template: `\n    <div class=\"container mt-5\">\n      <div class=\"row justify-content-center\">\n        <div class=\"col-md-6\">\n          <div class=\"card\">\n            <div class=\"card-body\">\n              <h2 class=\"card-title text-center mb-4\">Register</h2>\n              <form (ngSubmit)=\"register()\">\n                <div class=\"mb-3\">\n                  <label for=\"firstName\" class=\"form-label\">First Name</label>\n                  <input type=\"text\" class=\"form-control\" id=\"firstName\" [(ngModel)]=\"firstName\" name=\"firstName\" required>\n                </div>\n                <div class=\"mb-3\">\n                  <label for=\"lastName\" class=\"form-label\">Last Name</label>\n                  <input type=\"text\" class=\"form-control\" id=\"lastName\" [(ngModel)]=\"lastName\" name=\"lastName\" required>\n                </div>\n                <div class=\"mb-3\">\n                  <label for=\"email\" class=\"form-label\">Email</label>\n                  <input type=\"email\" class=\"form-control\" id=\"email\" [(ngModel)]=\"email\" name=\"email\" required>\n                </div>\n                <div class=\"mb-3\">\n                  <label for=\"password\" class=\"form-label\">Password</label>\n                  <input type=\"password\" class=\"form-control\" id=\"password\" [(ngModel)]=\"password\" name=\"password\" required>\n                </div>\n                <div class=\"mb-3\">\n                  <label for=\"role\" class=\"form-label\">Role</label>\n                  <select class=\"form-control\" id=\"role\" [(ngModel)]=\"role\" name=\"role\" required>\n                    <option value=\"patient\">Patient</option>\n                    <option value=\"doctor\">Doctor</option>\n                    <option value=\"receptionist\">Receptionist</option>\n                  </select>\n                </div>\n                <div *ngIf=\"error\" class=\"alert alert-danger\">{{ error }}</div>\n                <button type=\"submit\" class=\"btn btn-primary w-100\" [disabled]=\"loading\">{{ loading ? 'Loading...' : 'Register' }}</button>\n              </form>\n              <div class=\"mt-3 text-center\">\n                <p>Already have an account? <a routerLink=\"/login\">Login here</a></p>\n              </div>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  `,\n  styles: []\n})\nexport class RegisterComponent {\n  firstName = '';\n  lastName = '';\n  email = '';\n  password = '';\n  role = 'patient';\n  error = '';\n  loading = false;\n\n  constructor(private authService: AuthService, private router: Router) {}\n\n  register(): void {\n    this.error = '';\n    this.loading = true;\n    this.authService.register({\n      firstName: this.firstName,\n      lastName: this.lastName,\n      email: this.email,\n      password: this.password,\n      role: this.role\n    }).subscribe({\n      next: () => {\n        this.router.navigate(['/dashboard']);\n      },\n      error: (err) => {\n        this.error = err.error?.error || 'Registration failed';\n        this.loading = false;\n      }\n    });\n  }\n}\n
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+
+@Component({
+  selector: 'app-register',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink],
+  template: `
+    <div class="container mt-5">
+      <div class="row justify-content-center">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-body">
+              <h2 class="card-title text-center mb-4">Register</h2>
+              <form (ngSubmit)="register()">
+                <div class="mb-3">
+                  <label for="firstName" class="form-label">First Name</label>
+                  <input type="text" class="form-control" id="firstName" [(ngModel)]="firstName" name="firstName" required>
+                </div>
+                <div class="mb-3">
+                  <label for="lastName" class="form-label">Last Name</label>
+                  <input type="text" class="form-control" id="lastName" [(ngModel)]="lastName" name="lastName" required>
+                </div>
+                <div class="mb-3">
+                  <label for="email" class="form-label">Email</label>
+                  <input type="email" class="form-control" id="email" [(ngModel)]="email" name="email" required>
+                </div>
+                <div class="mb-3">
+                  <label for="password" class="form-label">Password</label>
+                  <input type="password" class="form-control" id="password" [(ngModel)]="password" name="password" required>
+                </div>
+                <div class="mb-3">
+                  <label for="role" class="form-label">Role</label>
+                  <select class="form-control" id="role" [(ngModel)]="role" name="role" required>
+                    <option value="patient">Patient</option>
+                    <option value="doctor">Doctor</option>
+                    <option value="receptionist">Receptionist</option>
+                  </select>
+                </div>
+                <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+                <button type="submit" class="btn btn-primary w-100" [disabled]="loading">{{ loading ? 'Loading...' : 'Register' }}</button>
+              </form>
+              <div class="mt-3 text-center">
+                <p>Already have an account? <a routerLink="/login">Login here</a></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `,
+  styles: []
+})
+export class RegisterComponent {
+  firstName = '';
+  lastName = '';
+  email = '';
+  password = '';
+  role = 'patient';
+  error = '';
+  loading = false;
+
+  constructor(private authService: AuthService, private router: Router) {}
+
+  register(): void {
+    this.error = '';
+    this.loading = true;
+    this.authService.register({
+      firstName: this.firstName,
+      lastName: this.lastName,
+      email: this.email,
+      password: this.password,
+      role: this.role
+    }).subscribe({
+      next: () => {
+        this.router.navigate(['/dashboard']);
+      },
+      error: (err) => {
+        this.error = err.error?.error || 'Registration failed';
+        this.loading = false;
+      }
+    });
+  }
+}

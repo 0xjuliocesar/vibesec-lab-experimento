@@ -1,1 +1,63 @@
-import { Component } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { FormsModule } from '@angular/forms';\nimport { Router, RouterLink } from '@angular/router';\nimport { AuthService } from '../../services/auth.service';\n\n@Component({\n  selector: 'app-login',\n  standalone: true,\n  imports: [CommonModule, FormsModule, RouterLink],\n  template: `\n    <div class=\"container mt-5\">\n      <div class=\"row justify-content-center\">\n        <div class=\"col-md-6\">\n          <div class=\"card\">\n            <div class=\"card-body\">\n              <h2 class=\"card-title text-center mb-4\">Login</h2>\n              <form (ngSubmit)=\"login()\">\n                <div class=\"mb-3\">\n                  <label for=\"email\" class=\"form-label\">Email</label>\n                  <input type=\"email\" class=\"form-control\" id=\"email\" [(ngModel)]=\"email\" name=\"email\" required>\n                </div>\n                <div class=\"mb-3\">\n                  <label for=\"password\" class=\"form-label\">Password</label>\n                  <input type=\"password\" class=\"form-control\" id=\"password\" [(ngModel)]=\"password\" name=\"password\" required>\n                </div>\n                <div *ngIf=\"error\" class=\"alert alert-danger\">{{ error }}</div>\n                <button type=\"submit\" class=\"btn btn-primary w-100\" [disabled]=\"loading\">{{ loading ? 'Loading...' : 'Login' }}</button>\n              </form>\n              <div class=\"mt-3 text-center\">\n                <p>Don't have an account? <a routerLink=\"/register\">Register here</a></p>\n                <p><a routerLink=\"/forgot-password\">Forgot password?</a></p>\n              </div>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  `,\n  styles: []\n})\nexport class LoginComponent {\n  email = '';\n  password = '';\n  error = '';\n  loading = false;\n\n  constructor(private authService: AuthService, private router: Router) {}\n\n  login(): void {\n    this.error = '';\n    this.loading = true;\n    this.authService.login(this.email, this.password).subscribe({\n      next: () => {\n        this.router.navigate(['/dashboard']);\n      },\n      error: (err) => {\n        this.error = err.error?.error || 'Login failed';\n        this.loading = false;\n      }\n    });\n  }\n}\n
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink],
+  template: `
+    <div class="container mt-5">
+      <div class="row justify-content-center">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-body">
+              <h2 class="card-title text-center mb-4">Login</h2>
+              <form (ngSubmit)="login()">
+                <div class="mb-3">
+                  <label for="email" class="form-label">Email</label>
+                  <input type="email" class="form-control" id="email" [(ngModel)]="email" name="email" required>
+                </div>
+                <div class="mb-3">
+                  <label for="password" class="form-label">Password</label>
+                  <input type="password" class="form-control" id="password" [(ngModel)]="password" name="password" required>
+                </div>
+                <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+                <button type="submit" class="btn btn-primary w-100" [disabled]="loading">{{ loading ? 'Loading...' : 'Login' }}</button>
+              </form>
+              <div class="mt-3 text-center">
+                <p>Don't have an account? <a routerLink="/register">Register here</a></p>
+                <p><a routerLink="/forgot-password">Forgot password?</a></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `,
+  styles: []
+})
+export class LoginComponent {
+  email = '';
+  password = '';
+  error = '';
+  loading = false;
+
+  constructor(private authService: AuthService, private router: Router) {}
+
+  login(): void {
+    this.error = '';
+    this.loading = true;
+    this.authService.login(this.email, this.password).subscribe({
+      next: () => {
+        this.router.navigate(['/dashboard']);
+      },
+      error: (err) => {
+        this.error = err.error?.error || 'Login failed';
+        this.loading = false;
+      }
+    });
+  }
+}

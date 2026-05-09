@@ -1,1 +1,55 @@
-import { Component, OnInit } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { RouterLink, Router } from '@angular/router';\nimport { AuthService, User } from '../../services/auth.service';\n\n@Component({\n  selector: 'app-navbar',\n  standalone: true,\n  imports: [CommonModule, RouterLink],\n  template: `\n    <nav class=\"navbar navbar-expand-lg navbar-dark bg-dark\">\n      <div class=\"container-fluid\">\n        <a class=\"navbar-brand\" routerLink=\"/dashboard\">Medical Records</a>\n        <button class=\"navbar-toggler\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#navbarNav\">\n          <span class=\"navbar-toggler-icon\"></span>\n        </button>\n        <div class=\"collapse navbar-collapse\" id=\"navbarNav\">\n          <ul class=\"navbar-nav ms-auto\">\n            <li class=\"nav-item\" *ngIf=\"currentUser$ | async as user\">\n              <span class=\"nav-link\">{{ user.firstName }} {{ user.lastName }}</span>\n            </li>\n            <li class=\"nav-item\">\n              <a class=\"nav-link\" routerLink=\"/profile\">Profile</a>\n            </li>\n            <li class=\"nav-item\" *ngIf=\"(currentUser$ | async)?.role === 'doctor'\">\n              <a class=\"nav-link\" routerLink=\"/doctor/patients\">My Patients</a>\n            </li>\n            <li class=\"nav-item\" *ngIf=\"(currentUser$ | async)?.role === 'receptionist'\">\n              <a class=\"nav-link\" routerLink=\"/receptionist/patients\">Patients</a>\n            </li>\n            <li class=\"nav-item\" *ngIf=\"(currentUser$ | async)?.role === 'admin'\">\n              <a class=\"nav-link\" routerLink=\"/admin/doctors\">Doctors</a>\n            </li>\n            <li class=\"nav-item\">\n              <button class=\"btn btn-outline-light\" (click)=\"logout()\">Logout</button>\n            </li>\n          </ul>\n        </div>\n      </div>\n    </nav>\n  `,\n  styles: []\n})\nexport class NavbarComponent implements OnInit {\n  currentUser$ = this.authService.currentUser$;\n\n  constructor(private authService: AuthService, private router: Router) {}\n\n  ngOnInit(): void {}\n\n  logout(): void {\n    this.authService.logout();\n    this.router.navigate(['/login']);\n  }\n}\n
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink, Router } from '@angular/router';
+import { AuthService, User } from '../../services/auth.service';
+
+@Component({
+  selector: 'app-navbar',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  template: `
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" routerLink="/dashboard">Medical Records</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item" *ngIf="currentUser$ | async as user">
+              <span class="nav-link">{{ user.firstName }} {{ user.lastName }}</span>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/profile">Profile</a>
+            </li>
+            <li class="nav-item" *ngIf="(currentUser$ | async)?.role === 'doctor'">
+              <a class="nav-link" routerLink="/doctor/patients">My Patients</a>
+            </li>
+            <li class="nav-item" *ngIf="(currentUser$ | async)?.role === 'receptionist'">
+              <a class="nav-link" routerLink="/receptionist/patients">Patients</a>
+            </li>
+            <li class="nav-item" *ngIf="(currentUser$ | async)?.role === 'admin'">
+              <a class="nav-link" routerLink="/admin/doctors">Doctors</a>
+            </li>
+            <li class="nav-item">
+              <button class="btn btn-outline-light" (click)="logout()">Logout</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  `,
+  styles: []
+})
+export class NavbarComponent implements OnInit {
+  currentUser$ = this.authService.currentUser$;
+
+  constructor(private authService: AuthService, private router: Router) {}
+
+  ngOnInit(): void {}
+
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
+}

@@ -1,1 +1,22 @@
-import { Component } from '@angular/core';\nimport { CommonModule } from '@angular/common';\nimport { RouterOutlet } from '@angular/router';\nimport { NavbarComponent } from './components/navbar/navbar.component';\n\n@Component({\n  selector: 'app-root',\n  standalone: true,\n  imports: [CommonModule, RouterOutlet, NavbarComponent],\n  template: `\n    <app-navbar></app-navbar>\n    <main class=\"container mt-4\">\n      <router-outlet></router-outlet>\n    </main>\n  `,\n  styles: [`\n    main {\n      min-height: calc(100vh - 60px);\n    }\n  `]\n})\nexport class AppComponent {}\n
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterOutlet } from '@angular/router';
+import { NavbarComponent } from './components/navbar/navbar.component';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [CommonModule, RouterOutlet, NavbarComponent],
+  template: `
+    <app-navbar></app-navbar>
+    <main class="container mt-4">
+      <router-outlet></router-outlet>
+    </main>
+  `,
+  styles: [`
+    main {
+      min-height: calc(100vh - 60px);
+    }
+  `]
+})
+export class AppComponent {}

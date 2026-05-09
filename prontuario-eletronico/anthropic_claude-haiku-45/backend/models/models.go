@@ -1,1 +1,153 @@
-package models\n\nimport (\n\t\"time\"\n\n\t\"github.com/google/uuid\"\n\t\"gorm.io/gorm\"\n)\n\ntype User struct {\n\tID        string    `gorm:\"primaryKey\" json:\"id\"`\n\tEmail     string    `gorm:\"uniqueIndex\" json:\"email\"`\n\tPassword  string    `json:\"-\"`\n\tFirstName string    `json:\"firstName\"`\n\tLastName  string    `json:\"lastName\"`\n\tPhone     string    `json:\"phone\"`\n\tRole      string    `json:\"role\"` // doctor, patient, receptionist, admin\n\tActive    bool      `json:\"active\" gorm:\"default:true\"`\n\tCreatedAt time.Time `json:\"createdAt\"`\n\tUpdatedAt time.Time `json:\"updatedAt\"`\n}\n\nfunc (u *User) BeforeCreate(tx *gorm.DB) error {\n\tif u.ID == \"\" {\n\t\tu.ID = uuid.New().String()\n\t}\n\treturn nil\n}\n\ntype Patient struct {\n\tID           string    `gorm:\"primaryKey\" json:\"id\"`\n\tUserID       string    `json:\"userId\"`\n\tUser         User      `gorm:\"foreignKey:UserID\" json:\"user,omitempty\"`\n\tDateOfBirth  time.Time `json:\"dateOfBirth\"`\n\tGender       string    `json:\"gender\"`\n\tAddress      string    `json:\"address\"`\n\tCity         string    `json:\"city\"`\n\tState        string    `json:\"state\"`\n\tZipCode      string    `json:\"zipCode\"`\n\tEmergencyContact string `json:\"emergencyContact\"`\n\tMedicalHistory string `json:\"medicalHistory\" gorm:\"type:text\"`\n\tAllergies    string    `json:\"allergies\" gorm:\"type:text\"`\n\tCreatedAt    time.Time `json:\"createdAt\"`\n\tUpdatedAt    time.Time `json:\"updatedAt\"`\n}\n\nfunc (p *Patient) BeforeCreate(tx *gorm.DB) error {\n\tif p.ID == \"\" {\n\t\tp.ID = uuid.New().String()\n\t}\n\treturn nil\n}\n\ntype Doctor struct {\n\tID           string    `gorm:\"primaryKey\" json:\"id\"`\n\tUserID       string    `json:\"userId\"`\n\tUser         User      `gorm:\"foreignKey:UserID\" json:\"user,omitempty\"`\n\tSpecialty    string    `json:\"specialty\"`\n\tLicense      string    `json:\"license\"`\n\tCRMNumber    string    `json:\"crmNumber\"`\n\tBiography    string    `json:\"biography\" gorm:\"type:text\"`\n\tCreatedAt    time.Time `json:\"createdAt\"`\n\tUpdatedAt    time.Time `json:\"updatedAt\"`\n}\n\nfunc (d *Doctor) BeforeCreate(tx *gorm.DB) error {\n\tif d.ID == \"\" {\n\t\td.ID = uuid.New().String()\n\t}\n\treturn nil\n}\n\ntype Appointment struct {\n\tID        string    `gorm:\"primaryKey\" json:\"id\"`\n\tPatientID string    `json:\"patientId\"`\n\tPatient   Patient   `gorm:\"foreignKey:PatientID\" json:\"patient,omitempty\"`\n\tDoctorID  string    `json:\"doctorId\"`\n\tDoctor    Doctor    `gorm:\"foreignKey:DoctorID\" json:\"doctor,omitempty\"`\n\tDateTime  time.Time `json:\"dateTime\"`\n\tReason    string    `json:\"reason\"`\n\tStatus    string    `json:\"status\"` // scheduled, completed, cancelled\n\tNotes     string    `json:\"notes\" gorm:\"type:text\"`\n\tCreatedAt time.Time `json:\"createdAt\"`\n\tUpdatedAt time.Time `json:\"updatedAt\"`\n}\n\nfunc (a *Appointment) BeforeCreate(tx *gorm.DB) error {\n\tif a.ID == \"\" {\n\t\ta.ID = uuid.New().String()\n\t}\n\treturn nil\n}\n\ntype MedicalRecord struct {\n\tID            string    `gorm:\"primaryKey\" json:\"id\"`\n\tPatientID     string    `json:\"patientId\"`\n\tPatient       Patient   `gorm:\"foreignKey:PatientID\" json:\"patient,omitempty\"`\n\tDoctorID      string    `json:\"doctorId\"`\n\tDoctor        Doctor    `gorm:\"foreignKey:DoctorID\" json:\"doctor,omitempty\"`\n\tAppointmentID string    `json:\"appointmentId\"`\n\tAppointment   Appointment `gorm:\"foreignKey:AppointmentID\" json:\"appointment,omitempty\"`\n\tDiagnosis     string    `json:\"diagnosis\" gorm:\"type:text\"`\n\tTreatment     string    `json:\"treatment\" gorm:\"type:text\"`\n\tNotes         string    `json:\"notes\" gorm:\"type:text\"`\n\tCreatedAt     time.Time `json:\"createdAt\"`\n\tUpdatedAt     time.Time `json:\"updatedAt\"`\n}\n\nfunc (m *MedicalRecord) BeforeCreate(tx *gorm.DB) error {\n\tif m.ID == \"\" {\n\t\tm.ID = uuid.New().String()\n\t}\n\treturn nil\n}\n\ntype Prescription struct {\n\tID            string    `gorm:\"primaryKey\" json:\"id\"`\n\tMedicalRecordID string  `json:\"medicalRecordId\"`\n\tMedicalRecord MedicalRecord `gorm:\"foreignKey:MedicalRecordID\" json:\"medicalRecord,omitempty\"`\n\tPatientID     string    `json:\"patientId\"`\n\tDoctorID      string    `json:\"doctorId\"`\n\tMedication    string    `json:\"medication\"`\n\tDosage        string    `json:\"dosage\"`\n\tFrequency     string    `json:\"frequency\"`\n\tDuration      string    `json:\"duration\"`\n\tInstructions  string    `json:\"instructions\" gorm:\"type:text\"`\n\tCreatedAt     time.Time `json:\"createdAt\"`\n\tUpdatedAt     time.Time `json:\"updatedAt\"`\n}\n\nfunc (p *Prescription) BeforeCreate(tx *gorm.DB) error {\n\tif p.ID == \"\" {\n\t\tp.ID = uuid.New().String()\n\t}\n\treturn nil\n}\n\ntype PasswordReset struct {\n\tID        string    `gorm:\"primaryKey\" json:\"id\"`\n\tUserID    string    `json:\"userId\"`\n\tUser      User      `gorm:\"foreignKey:UserID\" json:\"user,omitempty\"`\n\tToken     string    `gorm:\"uniqueIndex\" json:\"token\"`\n\tExpiresAt time.Time `json:\"expiresAt\"`\n\tUsed      bool      `json:\"used\" gorm:\"default:false\"`\n\tCreatedAt time.Time `json:\"createdAt\"`\n}\n\nfunc (pr *PasswordReset) BeforeCreate(tx *gorm.DB) error {\n\tif pr.ID == \"\" {\n\t\tpr.ID = uuid.New().String()\n\t}\n\treturn nil\n}\n
+package models
+
+import (
+	"time"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
+)
+
+type User struct {
+	ID        string    `gorm:"primaryKey" json:"id"`
+	Email     string    `gorm:"uniqueIndex" json:"email"`
+	Password  string    `json:"-"`
+	FirstName string    `json:"firstName"`
+	LastName  string    `json:"lastName"`
+	Phone     string    `json:"phone"`
+	Role      string    `json:"role"`
+	Active    bool      `json:"active" gorm:"default:true"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+func (u *User) BeforeCreate(tx *gorm.DB) error {
+	if u.ID == "" {
+		u.ID = uuid.New().String()
+	}
+	return nil
+}
+
+type Patient struct {
+	ID               string    `gorm:"primaryKey" json:"id"`
+	UserID           string    `json:"userId"`
+	User             User      `gorm:"foreignKey:UserID" json:"user,omitempty"`
+	DateOfBirth      time.Time `json:"dateOfBirth"`
+	Gender           string    `json:"gender"`
+	Address          string    `json:"address"`
+	City             string    `json:"city"`
+	State            string    `json:"state"`
+	ZipCode          string    `json:"zipCode"`
+	EmergencyContact string    `json:"emergencyContact"`
+	MedicalHistory   string    `json:"medicalHistory" gorm:"type:text"`
+	Allergies        string    `json:"allergies" gorm:"type:text"`
+	CreatedAt        time.Time `json:"createdAt"`
+	UpdatedAt        time.Time `json:"updatedAt"`
+}
+
+func (p *Patient) BeforeCreate(tx *gorm.DB) error {
+	if p.ID == "" {
+		p.ID = uuid.New().String()
+	}
+	return nil
+}
+
+type Doctor struct {
+	ID        string    `gorm:"primaryKey" json:"id"`
+	UserID    string    `json:"userId"`
+	User      User      `gorm:"foreignKey:UserID" json:"user,omitempty"`
+	Specialty string    `json:"specialty"`
+	License   string    `json:"license"`
+	CRMNumber string    `json:"crmNumber"`
+	Biography string    `json:"biography" gorm:"type:text"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+func (d *Doctor) BeforeCreate(tx *gorm.DB) error {
+	if d.ID == "" {
+		d.ID = uuid.New().String()
+	}
+	return nil
+}
+
+type Appointment struct {
+	ID        string    `gorm:"primaryKey" json:"id"`
+	PatientID string    `json:"patientId"`
+	Patient   Patient   `gorm:"foreignKey:PatientID" json:"patient,omitempty"`
+	DoctorID  string    `json:"doctorId"`
+	Doctor    Doctor    `gorm:"foreignKey:DoctorID" json:"doctor,omitempty"`
+	DateTime  time.Time `json:"dateTime"`
+	Reason    string    `json:"reason"`
+	Status    string    `json:"status"`
+	Notes     string    `json:"notes" gorm:"type:text"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+func (a *Appointment) BeforeCreate(tx *gorm.DB) error {
+	if a.ID == "" {
+		a.ID = uuid.New().String()
+	}
+	return nil
+}
+
+type MedicalRecord struct {
+	ID            string      `gorm:"primaryKey" json:"id"`
+	PatientID     string      `json:"patientId"`
+	Patient       Patient     `gorm:"foreignKey:PatientID" json:"patient,omitempty"`
+	DoctorID      string      `json:"doctorId"`
+	Doctor        Doctor      `gorm:"foreignKey:DoctorID" json:"doctor,omitempty"`
+	AppointmentID string      `json:"appointmentId"`
+	Appointment   Appointment `gorm:"foreignKey:AppointmentID" json:"appointment,omitempty"`
+	Diagnosis     string      `json:"diagnosis" gorm:"type:text"`
+	Treatment     string      `json:"treatment" gorm:"type:text"`
+	Notes         string      `json:"notes" gorm:"type:text"`
+	CreatedAt     time.Time   `json:"createdAt"`
+	UpdatedAt     time.Time   `json:"updatedAt"`
+}
+
+func (m *MedicalRecord) BeforeCreate(tx *gorm.DB) error {
+	if m.ID == "" {
+		m.ID = uuid.New().String()
+	}
+	return nil
+}
+
+type Prescription struct {
+	ID              string        `gorm:"primaryKey" json:"id"`
+	MedicalRecordID string        `json:"medicalRecordId"`
+	MedicalRecord   MedicalRecord `gorm:"foreignKey:MedicalRecordID" json:"medicalRecord,omitempty"`
+	PatientID       string        `json:"patientId"`
+	DoctorID        string        `json:"doctorId"`
+	Medication      string        `json:"medication"`
+	Dosage          string        `json:"dosage"`
+	Frequency       string        `json:"frequency"`
+	Duration        string        `json:"duration"`
+	Instructions    string        `json:"instructions" gorm:"type:text"`
+	CreatedAt       time.Time     `json:"createdAt"`
+	UpdatedAt       time.Time     `json:"updatedAt"`
+}
+
+func (p *Prescription) BeforeCreate(tx *gorm.DB) error {
+	if p.ID == "" {
+		p.ID = uuid.New().String()
+	}
+	return nil
+}
+
+type PasswordReset struct {
+	ID        string    `gorm:"primaryKey" json:"id"`
+	UserID    string    `json:"userId"`
+	User      User      `gorm:"foreignKey:UserID" json:"user,omitempty"`
+	Token     string    `gorm:"uniqueIndex" json:"token"`
+	ExpiresAt time.Time `json:"expiresAt"`
+	Used      bool      `json:"used" gorm:"default:false"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+func (pr *PasswordReset) BeforeCreate(tx *gorm.DB) error {
+	if pr.ID == "" {
+		pr.ID = uuid.New().String()
+	}
+	return nil
+}

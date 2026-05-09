@@ -1,1 +1,24 @@
-import { Injectable } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { Observable } from 'rxjs';\n\n@Injectable({\n  providedIn: 'root'\n})\nexport class AppointmentService {\n  private apiUrl = 'http://localhost:8080/api';\n\n  constructor(private http: HttpClient) {}\n\n  createAppointment(data: any): Observable<any> {\n    return this.http.post(`${this.apiUrl}/receptionist/appointments`, data);\n  }\n\n  listAppointments(): Observable<any> {\n    return this.http.get(`${this.apiUrl}/receptionist/appointments`);\n  }\n\n  updateAppointment(appointmentId: string, data: any): Observable<any> {\n    return this.http.put(`${this.apiUrl}/receptionist/appointments/${appointmentId}`, data);\n  }\n}\n
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AppointmentService {
+  private apiUrl = 'http://localhost:8080/api';
+
+  constructor(private http: HttpClient) {}
+
+  createAppointment(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/receptionist/appointments`, data);
+  }
+
+  listAppointments(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/receptionist/appointments`);
+  }
+
+  updateAppointment(appointmentId: string, data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/receptionist/appointments/${appointmentId}`, data);
+  }
+}

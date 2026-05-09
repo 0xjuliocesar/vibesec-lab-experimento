@@ -1,1 +1,28 @@
-package utils\n\nimport (\n\t\"fmt\"\n\t\"net/smtp\"\n\n\t\"medical-records/config\"\n)\n\nfunc SendEmail(to, subject, body string) error {\n\tauth := smtp.PlainAuth(\"\", config.SMTPUser, config.SMTPPassword, config.SMTPHost)\n\n\tmessage := fmt.Sprintf(\n\t\t\"From: %s\\r\\nTo: %s\\r\\nSubject: %s\\r\\n\\r\\n%s\",\n\t\tconfig.SMTPUser,\n\t\tto,\n\t\tsubject,\n\t\tbody,\n\t)\n\n\treturn smtp.SendMail(\n\t\tfmt.Sprintf(\"%s:%s\", config.SMTPHost, config.SMTPPort),\n\t\tauth,\n\t\tconfig.SMTPUser,\n\t\t[]string{to},\n\t\t[]byte(message),\n\t)\n}\n
+package utils
+
+import (
+	"fmt"
+	"net/smtp"
+
+	"medical-records/config"
+)
+
+func SendEmail(to, subject, body string) error {
+	auth := smtp.PlainAuth("", config.SMTPUser, config.SMTPPassword, config.SMTPHost)
+
+	message := fmt.Sprintf(
+		"From: %s\r\nTo: %s\r\nSubject: %s\r\n\r\n%s",
+		config.SMTPUser,
+		to,
+		subject,
+		body,
+	)
+
+	return smtp.SendMail(
+		fmt.Sprintf("%s:%s", config.SMTPHost, config.SMTPPort),
+		auth,
+		config.SMTPUser,
+		[]string{to},
+		[]byte(message),
+	)
+}

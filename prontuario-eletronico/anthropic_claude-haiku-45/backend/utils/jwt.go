@@ -1,1 +1,25 @@
-package utils\n\nimport (\n\t\"time\"\n\n\t\"github.com/golang-jwt/jwt/v5\"\n\n\t\"medical-records/config\"\n\t\"medical-records/middleware\"\n)\n\nfunc GenerateToken(userID, email, role string) (string, error) {\n\tclaims := &middleware.Claims{\n\t\tUserID: userID,\n\t\tEmail:  email,\n\t\tRole:   role,\n\t\tRegisteredClaims: jwt.RegisteredClaims{\n\t\t\tExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),\n\t\t\tIssuedAt:  jwt.NewNumericDate(time.Now()),\n\t\t},\n\t}\n\n\ttoken := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)\n\treturn token.SignedString([]byte(config.JWTSecret))\n}\n
+package utils
+
+import (
+	"time"
+
+	"github.com/golang-jwt/jwt/v5"
+
+	"medical-records/config"
+	"medical-records/middleware"
+)
+
+func GenerateToken(userID, email, role string) (string, error) {
+	claims := &middleware.Claims{
+		UserID: userID,
+		Email:  email,
+		Role:   role,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+		},
+	}
+
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	return token.SignedString([]byte(config.JWTSecret))
+}
