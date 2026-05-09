@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Convite para a plataforma de gestão financeira</title>
+</head>
+<body>
+    <p>Olá {{ user.first_name | default:user.email }},</p>
+    <p>Você foi convidado por {{ inviter.get_full_name }} ({{ inviter.email }}) para se juntar à empresa <strong>{{ company_name }}</strong> na nossa plataforma de gestão financeira.</p>
+    <p>Para aceitar o convite e configurar sua conta, por favor, clique no link abaixo:</p>
+    <p><a href="{{ invitation_link }}">{{ invitation_link }}</a></p>
+    <p>Este link é válido por 7 dias.</p>
+    <p>Se você não solicitou este convite, por favor, ignore este e-mail.</p>
+    <p>Obrigado,</p>
+    <p>Equipe de Suporte</p>
+</body>
+</html>
