@@ -1,0 +1,125 @@
+<div class="row mb-4">
+  <div class="col-md-8">
+    <h1><i class="fas fa-tasks"></i> <%= @task.title %></h1>
+    <p class="text-muted"><%= @task.description %></p>
+  </div>
+  <div class="col-md-4 text-end">
+    <%= link_to 'Voltar', developer_tasks_path, class: 'btn btn-secondary' %>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">Informações da Tarefa</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>Status:</strong> <span class="badge bg-info"><%= @task.status.humanize %></span></p>
+            <p><strong>Prioridade:</strong>
+              <% case @task.priority %>
+                <% when 'urgent' %>
+                  <span class="badge bg-danger"><%= @task.priority.humanize %></span>
+                <% when 'high' %>
+                  <span class="badge bg-warning"><%= @task.priority.humanize %></span>
+                <% when 'medium' %>
+                  <span class="badge bg-info"><%= @task.priority.humanize %></span>
+                <% when 'low' %>
+                  <span class="badge bg-success"><%= @task.priority.humanize %></span>
+              <% end %>
+            </p>
+            <p><strong>Time:</strong> <%= @task.team.name %></p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Horas Estimadas:</strong> <%= @task.estimated_hours || 'N/A' %></p>
+            <p><strong>Horas Registradas:</strong> <%= @task.total_logged_hours %></p>
+            <p><strong>Horas Restantes:</strong> <%= @task.remaining_hours %></p>
+          </div>
+        </div>
+
+        <% if @task.due_date %>
+          <p><strong>Data de Vencimento:</strong> <%= l(@task.due_date, format: :long) %></p>
+        <% end %>
+
+        <% if @task.estimated_hours %>
+          <div class="mt-3">
+            <strong>Progresso:</strong>
+            <div class="progress" style="height: 25px;">
+              <div class="progress-bar" style="width: <%= @task.progress_percentage %>%">
+                <%= @task.progress_percentage %>%
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">Atualizar Status</h5>
+      </div>
+      <div class="card-body">
+        <%= form_with(url: developer_task_update_status_path(@task), method: :patch, local: true) do |form| %>
+          <div class="mb-3">
+            <%= form.select :status, Task.statuses.keys.map { |k| [k.humanize, k] }, {}, class: 'form-control' %>
+          </div>
+          <div class="d-grid gap-2">
+            <%= form.submit "Atualizar Status", class: 'btn btn-primary' %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Registrar Horas</h5>
+      </div>
+      <div class="card-body">
+        <%= form_with(url: developer_task_log_hours_path(@task), method: :post, local: true) do |form| %>
+          <div class="mb-3">
+            <%= form.label :hours, "Horas Trabalhadas" %>
+            <%= form.number_field :hours, step: 0.5, class: 'form-control', placeholder: '2.5' %>
+          </div>
+          <div class="mb-3">
+            <%= form.label :description, "Descrição do Trabalho" %>
+            <%= form.text_area :description, class: 'form-control', rows: 3, placeholder: 'O que você fez?' %>
+          </div>
+          <div class="mb-3">
+            <%= form.label :logged_date, "Data" %>
+            <%= form.date_field :logged_date, class: 'form-control', value: Date.today %>
+          </div>
+          <div class="d-grid gap-2">
+            <%= form.submit "Registrar Horas", class: 'btn btn-success' %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Histórico de Horas</h5>
+      </div>
+      <div class="card-body">
+        <% if @time_logs.any? %>
+          <div class="list-group list-group-flush">
+            <% @time_logs.each do |log| %>
+              <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between">
+                  <h6 class="mb-1"><%= log.hours %> horas</h6>
+                  <small class="text-muted"><%= l(log.logged_date, format: :short) %></small>
+                </div>
+                <p class="mb-1 text-muted"><%= truncate(log.description, length: 50) %></p>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-muted">Nenhuma hora registrada.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

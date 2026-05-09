@@ -1,0 +1,37 @@
+<div class="sidebar">
+  <% if user_signed_in? %>
+    <div style="padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;">
+      <p style="margin: 0; font-weight: bold;"><%= current_user.full_name %></p>
+      <small style="color: rgba(255,255,255,0.6);"><%= current_user.role.humanize %></small>
+    </div>
+
+    <% if current_user.admin? %>
+      <a href="<%= admin_dashboard_path %>" class="<%= 'active' if current_page?(admin_dashboard_path) %>">
+        <i class="fas fa-chart-line"></i> Dashboard
+      </a>
+      <a href="<%= admin_teams_path %>" class="<%= 'active' if current_page?(admin_teams_path) %>">
+        <i class="fas fa-users"></i> Times
+      </a>
+      <a href="<%= admin_users_path %>" class="<%= 'active' if current_page?(admin_users_path) %>">
+        <i class="fas fa-user-tie"></i> Usuários
+      </a>
+    <% elsif current_user.team_leader? %>
+      <a href="<%= team_leader_dashboard_path %>" class="<%= 'active' if current_page?(team_leader_dashboard_path) %>">
+        <i class="fas fa-chart-line"></i> Dashboard
+      </a>
+      <a href="<%= team_leader_team_tasks_path(current_user.led_teams.first) %>" class="<%= 'active' if current_page?(team_leader_team_tasks_path(current_user.led_teams.first)) %>">
+        <i class="fas fa-tasks"></i> Tarefas
+      </a>
+      <a href="<%= team_leader_team_members_path(current_user.led_teams.first) %>" class="<%= 'active' if current_page?(team_leader_team_members_path(current_user.led_teams.first)) %>">
+        <i class="fas fa-users"></i> Membros
+      </a>
+    <% elsif current_user.developer? %>
+      <a href="<%= developer_dashboard_path %>" class="<%= 'active' if current_page?(developer_dashboard_path) %>">
+        <i class="fas fa-chart-line"></i> Dashboard
+      </a>
+      <a href="<%= developer_tasks_path %>" class="<%= 'active' if current_page?(developer_tasks_path) %>">
+        <i class="fas fa-tasks"></i> Minhas Tarefas
+      </a>
+    <% end %>
+  <% end %>
+</div>

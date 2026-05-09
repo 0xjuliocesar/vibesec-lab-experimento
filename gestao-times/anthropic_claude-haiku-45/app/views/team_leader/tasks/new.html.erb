@@ -1,0 +1,60 @@
+<div class="row mb-4">
+  <div class="col-md-12">
+    <h1><i class="fas fa-plus-circle"></i> Nova Tarefa</h1>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-body">
+        <%= form_with(model: [@team, @task], local: true) do |form| %>
+          <% if @task.errors.any? %>
+            <div class="alert alert-danger">
+              <h4><%= pluralize(@task.errors.count, "erro") %> encontrado:</h4>
+              <ul>
+                <% @task.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <div class="mb-3">
+            <%= form.label :title, "Título da Tarefa" %>
+            <%= form.text_field :title, class: 'form-control', placeholder: 'Ex: Implementar autenticação' %>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :description, "Descrição" %>
+            <%= form.text_area :description, class: 'form-control', rows: 5, placeholder: 'Descreva a tarefa em detalhes' %>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <%= form.label :priority, "Prioridade" %>
+                <%= form.select :priority, Task.priorities.keys.map { |k| [k.humanize, k] }, {}, class: 'form-control' %>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <%= form.label :estimated_hours, "Horas Estimadas" %>
+                <%= form.number_field :estimated_hours, class: 'form-control', placeholder: '8' %>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :due_date, "Data de Vencimento" %>
+            <%= form.datetime_select :due_date, class: 'form-control' %>
+          </div>
+
+          <div class="d-grid gap-2">
+            <%= form.submit "Criar Tarefa", class: 'btn btn-primary btn-lg' %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

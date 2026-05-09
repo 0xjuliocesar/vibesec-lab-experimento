@@ -1,0 +1,127 @@
+<div class="row mb-4">
+  <div class="col-md-8">
+    <h1><i class="fas fa-users"></i> <%= @team.name %></h1>
+    <p class="text-muted"><%= @team.description %></p>
+  </div>
+  <div class="col-md-4 text-end">
+    <%= link_to 'Editar', edit_admin_team_path(@team), class: 'btn btn-warning' %>
+    <%= link_to 'Voltar', admin_teams_path, class: 'btn btn-secondary' %>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body dashboard-stat">
+        <h3><%= @members.count %></h3>
+        <p>Membros</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body dashboard-stat">
+        <h3><%= @tasks.count %></h3>
+        <p>Tarefas</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body dashboard-stat">
+        <h3><%= @tasks.where(status: 'completed').count %></h3>
+        <p>Concluídas</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body dashboard-stat">
+        <h3><%= @team.completion_percentage %>%</h3>
+        <p>Progresso</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Membros do Time</h5>
+        <%= link_to 'Adicionar Membro', new_admin_team_member_path(@team), class: 'btn btn-sm btn-primary' %>
+      </div>
+      <div class="card-body">
+        <% if @members.any? %>
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Função</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @members.each do |member| %>
+                <tr>
+                  <td><%= member.full_name %></td>
+                  <td><%= member.email %></td>
+                  <td><span class="badge bg-info"><%= member.role.humanize %></span></td>
+                  <td>
+                    <%= link_to 'Remover', admin_team_member_path(@team, member), method: :delete, data: { confirm: 'Tem certeza?' }, class: 'btn btn-sm btn-danger' %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <p class="text-muted">Nenhum membro neste time.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Tarefas Recentes</h5>
+      </div>
+      <div class="card-body">
+        <% if @tasks.any? %>
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Título</th>
+                <th>Status</th>
+                <th>Prioridade</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @tasks.limit(5).each do |task| %>
+                <tr>
+                  <td><%= task.title %></td>
+                  <td><span class="badge bg-info"><%= task.status.humanize %></span></td>
+                  <td>
+                    <% case task.priority %>
+                      <% when 'urgent' %>
+                        <span class="badge bg-danger"><%= task.priority.humanize %></span>
+                      <% when 'high' %>
+                        <span class="badge bg-warning"><%= task.priority.humanize %></span>
+                      <% when 'medium' %>
+                        <span class="badge bg-info"><%= task.priority.humanize %></span>
+                      <% when 'low' %>
+                        <span class="badge bg-success"><%= task.priority.humanize %></span>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <p class="text-muted">Nenhuma tarefa neste time.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

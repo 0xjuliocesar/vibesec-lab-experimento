@@ -1,0 +1,42 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h4 class="mb-0"><i class="fas fa-envelope-open"></i> Aceitar Convite</h4>
+        </div>
+        <div class="card-body">
+          <p class="mb-4">
+            Você foi convidado para participar de <strong><%= @invitation.company.name %></strong>.
+          </p>
+
+          <% if @invitation.team %>
+            <p class="text-muted">Time: <strong><%= @invitation.team.name %></strong></p>
+          <% end %>
+
+          <p class="text-muted">Função: <strong><%= @invitation.role.humanize %></strong></p>
+
+          <hr>
+
+          <p class="mb-4">Para aceitar o convite, crie sua senha abaixo:</p>
+
+          <%= form_with(url: invitation_path(@invitation.token), method: :patch, local: true) do |form| %>
+            <div class="mb-3">
+              <%= form.label :password, "Senha" %>
+              <%= form.password_field :password, class: 'form-control', required: true %>
+            </div>
+
+            <div class="mb-3">
+              <%= form.label :password_confirmation, "Confirmar Senha" %>
+              <%= form.password_field :password_confirmation, class: 'form-control', required: true %>
+            </div>
+
+            <div class="d-grid gap-2">
+              <%= form.submit "Aceitar Convite", class: 'btn btn-success btn-lg' %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,19 @@
+<h2>Nova Tarefa Atribuída</h2>
+
+<p>Olá <%= @user.first_name %>,</p>
+
+<p>Uma nova tarefa foi atribuída a você:</p>
+
+<h3><%= @task.title %></h3>
+
+<p><%= @task.description %></p>
+
+<p>
+  <strong>Prioridade:</strong> <%= @task.priority.humanize %><br>
+  <strong>Data de Vencimento:</strong> <%= l(@task.due_date, format: :long) if @task.due_date %><br>
+  <strong>Horas Estimadas:</strong> <%= @task.estimated_hours %>
+</p>
+
+<p>
+  <%= link_to 'Ver Tarefa', @task_url, style: 'background-color: #3498db; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;' %>
+</p>

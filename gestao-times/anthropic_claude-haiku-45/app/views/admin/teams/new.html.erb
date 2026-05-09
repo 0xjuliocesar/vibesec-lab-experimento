@@ -1,0 +1,45 @@
+<div class="row mb-4">
+  <div class="col-md-12">
+    <h1><i class="fas fa-plus-circle"></i> Novo Time</h1>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <%= form_with(model: @team, local: true) do |form| %>
+          <% if @team.errors.any? %>
+            <div class="alert alert-danger">
+              <h4><%= pluralize(@team.errors.count, "erro") %> encontrado:</h4>
+              <ul>
+                <% @team.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <div class="mb-3">
+            <%= form.label :name, "Nome do Time" %>
+            <%= form.text_field :name, class: 'form-control', placeholder: 'Ex: Backend Team' %>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :description, "Descrição" %>
+            <%= form.text_area :description, class: 'form-control', rows: 4, placeholder: 'Descreva o propósito do time' %>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :leader_id, "Líder do Time" %>
+            <%= form.collection_select :leader_id, @company.users.where(role: 'team_leader'), :id, :full_name, { prompt: 'Selecione um líder' }, class: 'form-control' %>
+          </div>
+
+          <div class="d-grid gap-2">
+            <%= form.submit "Criar Time", class: 'btn btn-primary btn-lg' %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
