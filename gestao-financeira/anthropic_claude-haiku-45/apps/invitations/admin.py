@@ -1,0 +1,1 @@
+from django.contrib import admin\nfrom .models import Invitation\n\n@admin.register(Invitation)\nclass InvitationAdmin(admin.ModelAdmin):\n    list_display = ['email', 'company', 'role', 'accepted', 'created_at']\n    list_filter = ['accepted', 'role', 'created_at']\n    search_fields = ['email']\n    readonly_fields = ['token', 'created_at', 'updated_at']

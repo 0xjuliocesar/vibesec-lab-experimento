@@ -1,0 +1,1 @@
+.transactions {\n  background: white;\n  padding: 24px;\n  border-radius: 8px;\n}\n\n.transactions-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 24px;\n}\n\n.transactions-header h1 {\n  margin: 0;\n  color: #1f4788;\n}

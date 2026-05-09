@@ -1,0 +1,1 @@
+from django.contrib import admin\nfrom .models import Report\n\n@admin.register(Report)\nclass ReportAdmin(admin.ModelAdmin):\n    list_display = ['company', 'report_type', 'start_date', 'end_date', 'generated_by', 'created_at']\n    list_filter = ['report_type', 'created_at']\n    search_fields = ['company__name']\n    readonly_fields = ['created_at']
