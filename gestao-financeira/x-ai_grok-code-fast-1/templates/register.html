@@ -1,0 +1,6 @@
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="text" name="empresa_nome" placeholder="Nome da Empresa" required>
+    <button type="submit">Registrar</button>
+</form>

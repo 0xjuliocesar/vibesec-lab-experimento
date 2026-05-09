@@ -1,0 +1,11 @@
+<h1>Dashboard</h1>
+<p>Saldo: R$ {{ saldo }}</p>
+<ul>
+    {% for lancamento in lancamentos %}
+        <li>{{ lancamento.data }} - {{ lancamento.categoria.nome }} - R$ {{ lancamento.valor }} - {{ lancamento.status }}
+            {% if user.perfil == 'contador' and lancamento.status == 'pendente' %}
+                <a href="{% url 'aprovar' lancamento.pk %}">Aprovar</a> | <a href="{% url 'rejeitar' lancamento.pk %}">Rejeitar</a>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>
