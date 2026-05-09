@@ -1,0 +1,41 @@
+<h2>Pacientes</h2>
+
+<div *ngIf="authService.hasRole(['recepcionista', 'administrador'])">
+  <a routerLink="/patients/new" class="btn">Cadastrar Novo Paciente</a>
+</div>
+
+<p *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</p>
+
+<table *ngIf="patients.length > 0">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nome</th>
+      <th>Email</th>
+      <th>Telefone</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let patient of patients">
+      <td>{{ patient.id }}</td>
+      <td>{{ patient.name }}</td>
+      <td>{{ patient.email }}</td>
+      <td>{{ patient.phone }}</td>
+      <td class="action-buttons">
+        <a [routerLink]="['/patients', patient.id]" class="btn">Ver Detalhes</a>
+        <ng-container *ngIf="authService.hasRole(['recepcionista', 'administrador'])">
+          <a [routerLink]="['/patients/edit', patient.id]" class="btn">Editar</a>
+        </ng-container>
+        <ng-container *ngIf="authService.hasRole(['administrador'])">
+          <button (click)="deletePatient(patient.id)" class="btn btn-danger">Excluir</button>
+        </ng-container>
+        <ng-container *ngIf="authService.hasRole(['medico'])">
+          <a [routerLink]="['/medical-records/new', patient.id]" class="btn">Novo Prontuário</a>
+        </ng-container>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="patients.length === 0 && !errorMessage">Nenhum paciente encontrado.</p>

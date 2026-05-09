@@ -1,0 +1,26 @@
+<h2>Registrar Novo Usuário</h2>
+<form (ngSubmit)="register()">
+  <div class="form-group">
+    <label for="name">Nome:</label>
+    <input type="text" id="name" [(ngModel)]="newUser.name" name="name" required>
+  </div>
+  <div class="form-group">
+    <label for="email">Email:</label>
+    <input type="email" id="email" [(ngModel)]="newUser.email" name="email" required>
+  </div>
+  <div class="form-group">
+    <label for="password">Senha:</label>
+    <input type="password" id="password" [(ngModel)]="newUser.password" name="password" required>
+  </div>
+  <div class="form-group">
+    <label for="role">Perfil:</label>
+    <select id="role" [(ngModel)]="newUser.role" name="role" required>
+      <option value="medico">Médico</option>
+      <option value="recepcionista">Recepcionista</option>
+      <option value="administrador">Administrador</option>
+    </select>
+  </div>
+  <button type="submit" class="btn">Registrar</button>
+  <p *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</p>
+  <p *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</p>
+</form>

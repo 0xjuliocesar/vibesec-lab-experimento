@@ -1,0 +1,41 @@
+<h2>Consultas</h2>
+
+<div *ngIf="authService.hasRole(['recepcionista', 'administrador'])">
+  <a routerLink="/appointments/new" class="btn">Agendar Nova Consulta</a>
+</div>
+
+<p *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</p>
+
+<table *ngIf="appointments.length > 0">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Paciente</th>
+      <th>Médico</th>
+      <th>Data/Hora</th>
+      <th>Razão</th>
+      <th>Status</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let appt of appointments">
+      <td>{{ appt.id }}</td>
+      <td><a [routerLink]="['/patients', appt.patient_id]">{{ appt.patient?.name }}</a></td>
+      <td>{{ appt.doctor?.name }}</td>
+      <td>{{ appt.appointment_time | date:'dd/MM/yyyy HH:mm' }}</td>
+      <td>{{ appt.reason }}</td>
+      <td>{{ appt.status }}</td>
+      <td class="action-buttons">
+        <ng-container *ngIf="authService.hasRole(['recepcionista', 'administrador', 'medico'])">
+          <a [routerLink]="['/appointments/edit', appt.id]" class="btn">Editar</a>
+        </ng-container>
+        <ng-container *ngIf="authService.hasRole(['administrador', 'recepcionista'])">
+          <button (click)="deleteAppointment(appt.id)" class="btn btn-danger">Excluir</button>
+        </ng-container>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="appointments.length === 0 && !errorMessage">Nenhuma consulta encontrada.</p>

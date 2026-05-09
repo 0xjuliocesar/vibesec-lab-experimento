@@ -1,0 +1,52 @@
+<h2>Gerenciamento de Usuários</h2>
+
+<a routerLink="/register" class="btn">Registrar Novo Usuário</a>
+
+<p *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</p>
+
+<table *ngIf="users.length > 0">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nome</th>
+      <th>Email</th>
+      <th>Perfil</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let user of users">
+      <td>{{ user.id }}</td>
+      <td>{{ user.name }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.role }}</td>
+      <td class="action-buttons">
+        <button (click)="openResetPasswordModal(user)" class="btn">Redefinir Senha</button>
+        <button (click)="deleteUser(user.id)" class="btn btn-danger">Excluir</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="users.length === 0 && !errorMessage">Nenhum usuário encontrado.</p>
+
+<!-- Reset Password Modal -->
+<div *ngIf="showResetPasswordModal" class="modal">
+  <div class="modal-content">
+    <h3>Redefinir Senha para {{ selectedUser?.name }}</h3>
+    <form (ngSubmit)="adminResetPassword()">
+      <div class="form-group">
+        <label for="newPasswordAdmin">Nova Senha:</label>
+        <input type="password" id="newPasswordAdmin" [(ngModel)]="adminNewPassword" name="adminNewPassword" required>
+      </div>
+      <div class="form-group">
+        <label for="confirmNewPasswordAdmin">Confirmar Nova Senha:</label>
+        <input type="password" id="confirmNewPasswordAdmin" [(ngModel)]="adminConfirmNewPassword" name="adminConfirmNewPassword" required>
+      </div>
+      <button type="submit" class="btn">Redefinir</button>
+      <button type="button" class="btn" (click)="closeResetPasswordModal()" style="margin-left: 10px;">Cancelar</button>
+      <p *ngIf="adminResetSuccessMessage" class="alert alert-success">{{ adminResetSuccessMessage }}</p>
+      <p *ngIf="adminResetErrorMessage" class="alert alert-danger">{{ adminResetErrorMessage }}</p>
+    </form>
+  </div>
+</div>

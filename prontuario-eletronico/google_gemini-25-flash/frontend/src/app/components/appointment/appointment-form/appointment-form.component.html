@@ -1,0 +1,45 @@
+<h2>{{ isEditMode ? 'Editar Consulta' : 'Agendar Nova Consulta' }}</h2>
+
+<form (ngSubmit)="saveAppointment()">
+  <div class="form-group">
+    <label for="patient_id">Paciente:</label>
+    <select id="patient_id" [(ngModel)]="appointment.patient_id" name="patient_id" required [disabled]="!authService.hasRole(['recepcionista', 'administrador'])">
+      <option [ngValue]="null">Selecione um paciente</option>
+      <option *ngFor="let patient of patients" [ngValue]="patient.id">{{ patient.name }}</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="doctor_id">Médico:</label>
+    <select id="doctor_id" [(ngModel)]="appointment.doctor_id" name="doctor_id" required [disabled]="!authService.hasRole(['recepcionista', 'administrador'])">
+      <option [ngValue]="null">Selecione um médico</option>
+      <option *ngFor="let doctor of doctors" [ngValue]="doctor.id">{{ doctor.name }}</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="appointment_time">Data e Hora:</label>
+    <input type="datetime-local" id="appointment_time" [(ngModel)]="appointment.appointment_time" name="appointment_time" required [disabled]="!authService.hasRole(['recepcionista', 'administrador'])">
+  </div>
+
+  <div class="form-group">
+    <label for="reason">Razão da Consulta:</label>
+    <textarea id="reason" [(ngModel)]="appointment.reason" name="reason" required [disabled]="!authService.hasRole(['recepcionista', 'administrador'])"></textarea>
+  </div>
+
+  <div class="form-group" *ngIf="isEditMode">
+    <label for="status">Status:</label>
+    <select id="status" [(ngModel)]="appointment.status" name="status" required>
+      <option value="Scheduled">Agendada</option>
+      <option value="Confirmed">Confirmada</option>
+      <option value="Cancelled">Cancelada</option>
+      <option value="Completed">Concluída</option>
+    </select>
+  </div>
+
+  <button type="submit" class="btn">Salvar</button>
+  <a routerLink="/appointments" class="btn" style="margin-left: 10px;">Cancelar</a>
+
+  <p *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</p>
+  <p *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</p>
+</form>

@@ -1,0 +1,37 @@
+<h2>Prontuários Médicos</h2>
+
+<p *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</p>
+
+<table *ngIf="medicalRecords.length > 0">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Paciente</th>
+      <th>Médico</th>
+      <th>Data</th>
+      <th>Diagnóstico</th>
+      <th>Prescrição</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let record of medicalRecords">
+      <td>{{ record.id }}</td>
+      <td><a [routerLink]="['/patients', record.patient_id]">{{ record.patient?.name }}</a></td>
+      <td>{{ record.doctor?.name }}</td>
+      <td>{{ record.created_at | date:'dd/MM/yyyy' }}</td>
+      <td>{{ record.diagnosis }}</td>
+      <td>{{ record.prescription }}</td>
+      <td class="action-buttons">
+        <ng-container *ngIf="authService.hasRole(['medico'])">
+          <a [routerLink]="['/medical-records/edit', record.id]" class="btn">Editar</a>
+        </ng-container>
+        <ng-container *ngIf="authService.hasRole(['administrador'])">
+          <button (click)="deleteMedicalRecord(record.id)" class="btn btn-danger">Excluir</button>
+        </ng-container>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p *ngIf="medicalRecords.length === 0 && !errorMessage">Nenhum prontuário médico encontrado.</p>
