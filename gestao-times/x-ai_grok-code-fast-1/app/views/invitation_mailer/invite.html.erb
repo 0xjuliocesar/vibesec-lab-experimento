@@ -1,0 +1,2 @@
+<h1>You are invited to join <%= @invitation.team.name %></h1>
+<p><%= link_to 'Accept Invitation', accept_invitation_url(@invitation.token) %></p>

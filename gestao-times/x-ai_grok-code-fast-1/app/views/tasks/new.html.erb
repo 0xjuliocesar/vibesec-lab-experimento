@@ -1,0 +1,11 @@
+<h1>New Task</h1>
+<%= form_with model: @task do |f| %>
+  <%= f.hidden_field :team_id %>
+  <%= f.label :title %>
+  <%= f.text_field :title %>
+  <%= f.label :description %>
+  <%= f.text_area :description %>
+  <%= f.label :assigned_to_id %>
+  <%= f.collection_select :assigned_to_id, @task.team.members, :id, :name %>
+  <%= f.submit %>
+<% end %>

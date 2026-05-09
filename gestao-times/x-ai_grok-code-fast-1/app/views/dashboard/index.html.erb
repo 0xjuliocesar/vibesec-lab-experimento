@@ -1,0 +1,24 @@
+<h1>Dashboard</h1>
+<% if current_user.admin? %>
+  <h2>Teams</h2>
+  <ul>
+    <% @teams.each do |team| %>
+      <li><%= link_to team.name, team %></li>
+    <% end %>
+  </ul>
+  <%= link_to 'New Team', new_team_path %>
+<% elsif current_user.leader? %>
+  <h2>Your Teams</h2>
+  <ul>
+    <% @teams.each do |team| %>
+      <li><%= link_to team.name, team %></li>
+    <% end %>
+  </ul>
+<% else %>
+  <h2>Your Tasks</h2>
+  <ul>
+    <% @tasks.each do |task| %>
+      <li><%= task.title %> - <%= task.status %></li>
+    <% end %>
+  </ul>
+<% end %>
