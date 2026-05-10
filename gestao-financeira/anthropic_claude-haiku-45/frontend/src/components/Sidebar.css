@@ -1,0 +1,27 @@
+.sidebar {
+  background: white;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  position: fixed;
+  left: 0;
+  top: 64px;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.sidebar .ant-menu {
+  border-right: none;
+}
+
+.sidebar .ant-menu-item {
+  margin: 8px 0;
+}
+
+.sidebar .ant-menu-item-selected {
+  background-color: #e8f0f7 !important;
+  color: #1f4788 !important;
+}
+
+.sidebar .ant-menu-item-selected::after {
+  border-right-color: #1f4788 !important;
+}

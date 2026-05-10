@@ -1,0 +1,40 @@
+.navbar {
+  background: linear-gradient(135deg, #1f4788 0%, #2d5fa3 100%);
+  padding: 0 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  position: fixed;
+  width: 100%;
+  top: 0;
+  z-index: 999;
+}
+
+.navbar-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 64px;
+}
+
+.navbar-logo h1 {
+  color: white;
+  margin: 0;
+  font-size: 20px;
+}
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  color: white;
+}
+
+.user-name {
+  color: white;
+  font-weight: 500;
+}
