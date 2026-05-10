@@ -1,0 +1,38 @@
+<h1>Convidar Membro para <%= @company.name %></h1>
+
+<div class="card p-4">
+  <%= form_with(model: [@company, @invitation]) do |form| %>
+    <% if @invitation.errors.any? %>
+      <div class="alert alert-danger">
+        <h2><%= pluralize(@invitation.errors.count, "erro") %> impediu que este convite fosse enviado:</h2>
+
+        <ul>
+          <% @invitation.errors.each do |error| %>
+            <li><%= error.full_message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="mb-3">
+      <%= form.label :email, 'E-mail do Convidado', class: 'form-label' %>
+      <%= form.email_field :email, class: 'form-control', required: true %>
+    </div>
+
+    <div class="mb-3">
+      <%= form.label :role, 'Perfil', class: 'form-label' %>
+      <%= form.select :role, Invitation.roles.keys.map { |role| [role.humanize, role] }, { prompt: 'Selecione um perfil' }, class: 'form-select', required: true %>
+    </div>
+
+    <div class="mb-3">
+      <%= form.label :team_id, 'Time (Opcional)', class: 'form-label' %>
+      <%= form.select :team_id, @teams.map { |team| [team.name, team.id] }, { include_blank: 'Nenhum time específico' }, class: 'form-select' %>
+    </div>
+
+    <div class="actions">
+      <%= form.submit 'Enviar Convite', class: 'btn btn-primary' %>
+    </div>
+  <% end %>
+</div>
+
+<%= link_to 'Voltar para Empresa', company_path(@company), class: 'btn btn-secondary mt-3' %>

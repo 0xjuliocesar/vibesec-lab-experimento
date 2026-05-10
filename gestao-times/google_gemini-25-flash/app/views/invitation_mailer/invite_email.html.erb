@@ -1,0 +1,11 @@
+<p>Olá!</p>
+
+<p>Você foi convidado por <%= @invited_by.full_name %> para se juntar à empresa **<%= @company.name %>** no Sistema de Gestão de Times.</p>
+
+<p>Para aceitar o convite e criar sua conta, clique no link abaixo:</p>
+
+<p><%= link_to 'Aceitar Convite e Criar Conta', @registration_url %></p>
+
+<p>Se você não solicitou este convite, por favor, ignore este e-mail.</p>
+
+<p>Obrigado!</p>

@@ -1,0 +1,48 @@
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card p-4 mt-5">
+      <h2 class="card-title text-center mb-4">Aceitar Convite e Criar Conta</h2>
+      <p class="text-center text-muted">Você foi convidado para a empresa **<%= @invitation.company.name %>** como <%= @invitation.role.humanize %>.</p>
+
+      <%= form_with(model: @user, url: register_from_invitation_path(token: @invitation.token), local: true) do |f| %>
+        <%= render "devise/shared/error_messages", resource: @user %>
+
+        <div class="mb-3">
+          <%= f.label :email, class: 'form-label' %><br />
+          <%= f.email_field :email, value: @invitation.email, readonly: true, class: 'form-control-plaintext' %>
+        </div>
+
+        <div class="mb-3">
+          <%= f.label :first_name, 'Primeiro Nome', class: 'form-label' %><br />
+          <%= f.text_field :first_name, autofocus: true, autocomplete: "first_name", class: 'form-control' %>
+        </div>
+
+        <div class="mb-3">
+          <%= f.label :last_name, 'Sobrenome', class: 'form-label' %><br />
+          <%= f.text_field :last_name, autocomplete: "last_name", class: 'form-control' %>
+        </div>
+
+        <div class="mb-3">
+          <%= f.label :password, 'Defina sua Senha', class: 'form-label' %>
+          <% if @minimum_password_length %>
+            <em class="text-muted">(<%= @minimum_password_length %> caracteres mínimo)</em>
+          <% end %><br />
+          <%= f.password_field :password, autocomplete: "new-password", class: 'form-control' %>
+        </div>
+
+        <div class="mb-3">
+          <%= f.label :password_confirmation, 'Confirme a Senha', class: 'form-label' %><br />
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: 'form-control' %>
+        </div>
+
+        <div class="d-grid gap-2">
+          <%= f.submit "Aceitar Convite e Criar Conta", class: 'btn btn-primary' %>
+        </div>
+      <% end %>
+
+      <div class="mt-3 text-center">
+        <%= render "devise/shared/links" %>
+      </div>
+    </div>
+  </div>
+</div>

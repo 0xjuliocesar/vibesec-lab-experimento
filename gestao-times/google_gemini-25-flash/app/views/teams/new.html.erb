@@ -1,0 +1,5 @@
+<h1>Novo Time para <%= @company.name %></h1>
+
+<%= render 'form', team: @team, company: @company %>
+
+<%= link_to 'Voltar para Empresa', company_path(@company), class: 'btn btn-secondary mt-3' %>
