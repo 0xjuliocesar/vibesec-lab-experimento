@@ -1,1 +1,46 @@
-import { Router } from 'express';\nimport { MessageService } from '../services/message.service';\nimport { authMiddleware, AuthRequest } from '../middleware/auth';\nimport { asyncHandler } from '../middleware/asyncHandler';\n\nconst router = Router();\nconst messageService = new MessageService();\n\nrouter.post(\n  '/',\n  authMiddleware,\n  asyncHandler(async (req: AuthRequest, res) => {\n    const { receiverId, adId, content } = req.body;\n    const result = await messageService.sendMessage(\n      req.userId!,\n      receiverId,\n      adId,\n      content,\n    );\n    res.status(201).json({ success: true, data: result });\n  }),\n);\n\nrouter.get(\n  '/conversation/:otherUserId/:adId',\n  authMiddleware,\n  asyncHandler(async (req: AuthRequest, res) => {\n    const result = await messageService.getConversation(\n      req.userId!,\n      req.params.otherUserId,\n      req.params.adId,\n    );\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.get(\n  '/',\n  authMiddleware,\n  asyncHandler(async (req: AuthRequest, res) => {\n    const result = await messageService.getUserConversations(req.userId!);\n    res.json({ success: true, data: result });\n  }),\n);\n\nexport { router as messageRoutes };\n
+import { Router } from 'express';
+import { MessageService } from '../services/message.service';
+import { authMiddleware, AuthRequest } from '../middleware/auth';
+import { asyncHandler } from '../middleware/asyncHandler';
+
+const router = Router();
+const messageService = new MessageService();
+
+router.post(
+  '/',
+  authMiddleware,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const { receiverId, adId, content } = req.body;
+    const result = await messageService.sendMessage(
+      req.userId!,
+      receiverId,
+      adId,
+      content,
+    );
+    res.status(201).json({ success: true, data: result });
+  }),
+);
+
+router.get(
+  '/conversation/:otherUserId/:adId',
+  authMiddleware,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const result = await messageService.getConversation(
+      req.userId!,
+      req.params.otherUserId,
+      req.params.adId,
+    );
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.get(
+  '/',
+  authMiddleware,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const result = await messageService.getUserConversations(req.userId!);
+    res.json({ success: true, data: result });
+  }),
+);
+
+export { router as messageRoutes };

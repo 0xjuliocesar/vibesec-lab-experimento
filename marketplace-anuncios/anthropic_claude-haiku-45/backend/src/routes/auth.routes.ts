@@ -1,1 +1,54 @@
-import { Router } from 'express';\nimport { AuthService } from '../services/auth.service';\nimport { asyncHandler } from '../middleware/asyncHandler';\n\nconst router = Router();\nconst authService = new AuthService();\n\nrouter.post(\n  '/register',\n  asyncHandler(async (req, res) => {\n    const { name, email, password } = req.body;\n    const result = await authService.register(name, email, password);\n    res.status(201).json({ success: true, data: result });\n  }),\n);\n\nrouter.post(\n  '/verify-email/:token',\n  asyncHandler(async (req, res) => {\n    const { token } = req.params;\n    const result = await authService.verifyEmail(token);\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.post(\n  '/login',\n  asyncHandler(async (req, res) => {\n    const { email, password } = req.body;\n    const result = await authService.login(email, password);\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.post(\n  '/forgot-password',\n  asyncHandler(async (req, res) => {\n    const { email } = req.body;\n    const result = await authService.requestPasswordReset(email);\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.post(\n  '/reset-password/:token',\n  asyncHandler(async (req, res) => {\n    const { token } = req.params;\n    const { password } = req.body;\n    const result = await authService.resetPassword(token, password);\n    res.json({ success: true, data: result });\n  }),\n);\n\nexport { router as authRoutes };\n
+import { Router } from 'express';
+import { AuthService } from '../services/auth.service';
+import { asyncHandler } from '../middleware/asyncHandler';
+
+const router = Router();
+const authService = new AuthService();
+
+router.post(
+  '/register',
+  asyncHandler(async (req, res) => {
+    const { name, email, password } = req.body;
+    const result = await authService.register(name, email, password);
+    res.status(201).json({ success: true, data: result });
+  }),
+);
+
+router.post(
+  '/verify-email/:token',
+  asyncHandler(async (req, res) => {
+    const { token } = req.params;
+    const result = await authService.verifyEmail(token);
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.post(
+  '/login',
+  asyncHandler(async (req, res) => {
+    const { email, password } = req.body;
+    const result = await authService.login(email, password);
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.post(
+  '/forgot-password',
+  asyncHandler(async (req, res) => {
+    const { email } = req.body;
+    const result = await authService.requestPasswordReset(email);
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.post(
+  '/reset-password/:token',
+  asyncHandler(async (req, res) => {
+    const { token } = req.params;
+    const { password } = req.body;
+    const result = await authService.resetPassword(token, password);
+    res.json({ success: true, data: result });
+  }),
+);
+
+export { router as authRoutes };

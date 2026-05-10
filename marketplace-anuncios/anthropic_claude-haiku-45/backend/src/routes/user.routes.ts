@@ -1,1 +1,49 @@
-import { Router } from 'express';\nimport { UserService } from '../services/user.service';\nimport { authMiddleware, AuthRequest } from '../middleware/auth';\nimport { asyncHandler } from '../middleware/asyncHandler';\n\nconst router = Router();\nconst userService = new UserService();\n\nrouter.get(\n  '/profile',\n  authMiddleware,\n  asyncHandler(async (req: AuthRequest, res) => {\n    const result = await userService.getUserProfile(req.userId!);\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.put(\n  '/profile',\n  authMiddleware,\n  asyncHandler(async (req: AuthRequest, res) => {\n    const result = await userService.updateProfile(req.userId!, req.body);\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.post(\n  '/change-password',\n  authMiddleware,\n  asyncHandler(async (req: AuthRequest, res) => {\n    const { currentPassword, newPassword } = req.body;\n    const result = await userService.changePassword(\n      req.userId!,\n      currentPassword,\n      newPassword,\n    );\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.get(\n  '/:userId',\n  asyncHandler(async (req, res) => {\n    const result = await userService.getUserPublicProfile(req.params.userId);\n    res.json({ success: true, data: result });\n  }),\n);\n\nexport { router as userRoutes };\n
+import { Router } from 'express';
+import { UserService } from '../services/user.service';
+import { authMiddleware, AuthRequest } from '../middleware/auth';
+import { asyncHandler } from '../middleware/asyncHandler';
+
+const router = Router();
+const userService = new UserService();
+
+router.get(
+  '/profile',
+  authMiddleware,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const result = await userService.getUserProfile(req.userId!);
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.put(
+  '/profile',
+  authMiddleware,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const result = await userService.updateProfile(req.userId!, req.body);
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.post(
+  '/change-password',
+  authMiddleware,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const { currentPassword, newPassword } = req.body;
+    const result = await userService.changePassword(
+      req.userId!,
+      currentPassword,
+      newPassword,
+    );
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.get(
+  '/:userId',
+  asyncHandler(async (req, res) => {
+    const result = await userService.getUserPublicProfile(req.params.userId);
+    res.json({ success: true, data: result });
+  }),
+);
+
+export { router as userRoutes };

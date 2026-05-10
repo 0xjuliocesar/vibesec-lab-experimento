@@ -1,1 +1,78 @@
-import React, { useState } from 'react';\nimport { useNavigate, Link } from 'react-router-dom';\nimport { authService } from '../services/auth.service';\nimport { useAuthStore } from '../store/authStore';\nimport toast from 'react-hot-toast';\nimport './AuthPages.css';\n\nconst LoginPage: React.FC = () => {\n  const navigate = useNavigate();\n  const setAuth = useAuthStore((state) => state.setAuth);\n  const [loading, setLoading] = useState(false);\n  const [formData, setFormData] = useState({\n    email: '',\n    password: '',\n  });\n\n  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {\n    const { name, value } = e.target;\n    setFormData((prev) => ({ ...prev, [name]: value }));\n  };\n\n  const handleSubmit = async (e: React.FormEvent) => {\n    e.preventDefault();\n\n    try {\n      setLoading(true);\n      const response = await authService.login(formData.email, formData.password);\n      setAuth(response.data.data.token, response.data.data.user);\n      toast.success('Login realizado com sucesso!');\n      navigate('/');\n    } catch (error: any) {\n      toast.error(error.response?.data?.message || 'Erro ao fazer login');\n    } finally {\n      setLoading(false);\n    }\n  };\n\n  return (\n    <div className=\"auth-page\">\n      <div className=\"auth-container\">\n        <h1>Login</h1>\n        <form onSubmit={handleSubmit}>\n          <div className=\"form-group\">\n            <label>Email</label>\n            <input\n              type=\"email\"\n              name=\"email\"\n              value={formData.email}\n              onChange={handleChange}\n              required\n            />\n          </div>\n          <div className=\"form-group\">\n            <label>Senha</label>\n            <input\n              type=\"password\"\n              name=\"password\"\n              value={formData.password}\n              onChange={handleChange}\n              required\n            />\n          </div>\n          <button type=\"submit\" disabled={loading}>\n            {loading ? 'Entrando...' : 'Entrar'}\n          </button>\n        </form>\n        <p>\n          Não tem conta? <Link to=\"/register\">Registre-se</Link>\n        </p>\n        <p>\n          <Link to=\"/forgot-password\">Esqueceu a senha?</Link>\n        </p>\n      </div>\n    </div>\n  );\n};\n\nexport default LoginPage;\n
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { authService } from '../services/auth.service';
+import { useAuthStore } from '../store/authStore';
+import toast from 'react-hot-toast';
+import './AuthPages.css';
+
+const LoginPage: React.FC = () => {
+  const navigate = useNavigate();
+  const setAuth = useAuthStore((state) => state.setAuth);
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    try {
+      setLoading(true);
+      const response = await authService.login(formData.email, formData.password);
+      setAuth(response.data.data.token, response.data.data.user);
+      toast.success('Login realizado com sucesso!');
+      navigate('/');
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Erro ao fazer login');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-page">
+      <div className="auth-container">
+        <h1>Login</h1>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label>Senha</label>
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <button type="submit" disabled={loading}>
+            {loading ? 'Entrando...' : 'Entrar'}
+          </button>
+        </form>
+        <p>
+          Não tem conta? <Link to="/register">Registre-se</Link>
+        </p>
+        <p>
+          <Link to="/forgot-password">Esqueceu a senha?</Link>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default LoginPage;

@@ -1,1 +1,16 @@
-import api from './api';\n\nexport const authService = {\n  register: (name: string, email: string, password: string) =>\n    api.post('/auth/register', { name, email, password }),\n\n  verifyEmail: (token: string) => api.post(`/auth/verify-email/${token}`),\n\n  login: (email: string, password: string) =>\n    api.post('/auth/login', { email, password }),\n\n  forgotPassword: (email: string) => api.post('/auth/forgot-password', { email }),\n\n  resetPassword: (token: string, password: string) =>\n    api.post(`/auth/reset-password/${token}`, { password }),\n};\n
+import api from './api';
+
+export const authService = {
+  register: (name: string, email: string, password: string) =>
+    api.post('/auth/register', { name, email, password }),
+
+  verifyEmail: (token: string) => api.post(`/auth/verify-email/${token}`),
+
+  login: (email: string, password: string) =>
+    api.post('/auth/login', { email, password }),
+
+  forgotPassword: (email: string) => api.post('/auth/forgot-password', { email }),
+
+  resetPassword: (token: string, password: string) =>
+    api.post(`/auth/reset-password/${token}`, { password }),
+};

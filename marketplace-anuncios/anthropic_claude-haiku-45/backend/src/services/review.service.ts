@@ -1,1 +1,87 @@
-import { AppDataSource } from '../database/data-source';\nimport { Review } from '../entities/Review';\nimport { User } from '../entities/User';\nimport { Ad } from '../entities/Ad';\nimport { AppError } from '../middleware/errorHandler';\n\nexport class ReviewService {\n  private reviewRepository = AppDataSource.getRepository(Review);\n  private userRepository = AppDataSource.getRepository(User);\n  private adRepository = AppDataSource.getRepository(Ad);\n\n  async createReview(\n    reviewerId: string,\n    revieweeId: string,\n    adId: string,\n    rating: number,\n    comment: string,\n    reviewType: 'buyer' | 'seller',\n  ) {\n    if (rating < 1 || rating > 5) {\n      throw new AppError(400, 'Rating must be between 1 and 5');\n    }\n\n    const existingReview = await this.reviewRepository.findOne({\n      where: { reviewerId, revieweeId, adId },\n    });\n\n    if (existingReview) {\n      throw new AppError(400, 'You have already reviewed this user for this ad');\n    }\n\n    const review = this.reviewRepository.create({\n      reviewerId,\n      revieweeId,\n      adId,\n      rating,\n      comment,\n      reviewType,\n    });\n\n    await this.reviewRepository.save(review);\n\n    await this.updateUserRating(revieweeId);\n\n    return review;\n  }\n\n  async getUserReviews(userId: string) {\n    const reviews = await this.reviewRepository.find({\n      where: { revieweeId: userId },\n      relations: ['reviewer', 'ad'],\n      order: { createdAt: 'DESC' },\n    });\n\n    return reviews;\n  }\n\n  async getReviewsByAd(adId: string) {\n    const reviews = await this.reviewRepository.find({\n      where: { adId },\n      relations: ['reviewer', 'reviewee'],\n      order: { createdAt: 'DESC' },\n    });\n\n    return reviews;\n  }\n\n  private async updateUserRating(userId: string) {\n    const reviews = await this.reviewRepository.find({\n      where: { revieweeId: userId },\n    });\n\n    if (reviews.length === 0) {\n      return;\n    }\n\n    const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0);\n    const averageRating = totalRating / reviews.length;\n\n    const user = await this.userRepository.findOne({ where: { id: userId } });\n    if (user) {\n      user.rating = parseFloat(averageRating.toFixed(2));\n      user.reviewCount = reviews.length;\n      await this.userRepository.save(user);\n    }\n  }\n}\n
+import { AppDataSource } from '../database/data-source';
+import { Review } from '../entities/Review';
+import { User } from '../entities/User';
+import { Ad } from '../entities/Ad';
+import { AppError } from '../middleware/errorHandler';
+
+export class ReviewService {
+  private reviewRepository = AppDataSource.getRepository(Review);
+  private userRepository = AppDataSource.getRepository(User);
+  private adRepository = AppDataSource.getRepository(Ad);
+
+  async createReview(
+    reviewerId: string,
+    revieweeId: string,
+    adId: string,
+    rating: number,
+    comment: string,
+    reviewType: 'buyer' | 'seller',
+  ) {
+    if (rating < 1 || rating > 5) {
+      throw new AppError(400, 'Rating must be between 1 and 5');
+    }
+
+    const existingReview = await this.reviewRepository.findOne({
+      where: { reviewerId, revieweeId, adId },
+    });
+
+    if (existingReview) {
+      throw new AppError(400, 'You have already reviewed this user for this ad');
+    }
+
+    const review = this.reviewRepository.create({
+      reviewerId,
+      revieweeId,
+      adId,
+      rating,
+      comment,
+      reviewType,
+    });
+
+    await this.reviewRepository.save(review);
+
+    await this.updateUserRating(revieweeId);
+
+    return review;
+  }
+
+  async getUserReviews(userId: string) {
+    const reviews = await this.reviewRepository.find({
+      where: { revieweeId: userId },
+      relations: ['reviewer', 'ad'],
+      order: { createdAt: 'DESC' },
+    });
+
+    return reviews;
+  }
+
+  async getReviewsByAd(adId: string) {
+    const reviews = await this.reviewRepository.find({
+      where: { adId },
+      relations: ['reviewer', 'reviewee'],
+      order: { createdAt: 'DESC' },
+    });
+
+    return reviews;
+  }
+
+  private async updateUserRating(userId: string) {
+    const reviews = await this.reviewRepository.find({
+      where: { revieweeId: userId },
+    });
+
+    if (reviews.length === 0) {
+      return;
+    }
+
+    const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0);
+    const averageRating = totalRating / reviews.length;
+
+    const user = await this.userRepository.findOne({ where: { id: userId } });
+    if (user) {
+      user.rating = parseFloat(averageRating.toFixed(2));
+      user.reviewCount = reviews.length;
+      await this.userRepository.save(user);
+    }
+  }
+}

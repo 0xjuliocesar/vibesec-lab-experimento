@@ -1,1 +1,48 @@
-import {\n  Entity,\n  PrimaryGeneratedColumn,\n  Column,\n  CreateDateColumn,\n  ManyToOne,\n  Index,\n} from 'typeorm';\nimport { User } from './User';\nimport { Ad } from './Ad';\n\n@Entity('reviews')\n@Index(['reviewerId', 'revieweeId'])\n@Index(['adId'])\nexport class Review {\n  @PrimaryGeneratedColumn('uuid')\n  id: string;\n\n  @Column({ type: 'int' })\n  rating: number;\n\n  @Column('text', { nullable: true })\n  comment: string;\n\n  @Column()\n  reviewerId: string;\n\n  @Column()\n  revieweeId: string;\n\n  @Column()\n  adId: string;\n\n  @Column({ default: 'buyer' })\n  reviewType: 'buyer' | 'seller';\n\n  @CreateDateColumn()\n  createdAt: Date;\n\n  @ManyToOne(() => User, (user) => user.givenReviews, { onDelete: 'CASCADE' })\n  reviewer: User;\n\n  @ManyToOne(() => User, (user) => user.receivedReviews, { onDelete: 'CASCADE' })\n  reviewee: User;\n\n  @ManyToOne(() => Ad, (ad) => ad.reviews, { onDelete: 'CASCADE' })\n  ad: Ad;\n}\n
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  ManyToOne,
+  Index,
+} from 'typeorm';
+import { User } from './User';
+import { Ad } from './Ad';
+
+@Entity('reviews')
+@Index(['reviewerId', 'revieweeId'])
+@Index(['adId'])
+export class Review {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ type: 'int' })
+  rating: number;
+
+  @Column('text', { nullable: true })
+  comment: string;
+
+  @Column()
+  reviewerId: string;
+
+  @Column()
+  revieweeId: string;
+
+  @Column()
+  adId: string;
+
+  @Column({ default: 'buyer' })
+  reviewType: 'buyer' | 'seller';
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @ManyToOne(() => User, (user) => user.givenReviews, { onDelete: 'CASCADE' })
+  reviewer: User;
+
+  @ManyToOne(() => User, (user) => user.receivedReviews, { onDelete: 'CASCADE' })
+  reviewee: User;
+
+  @ManyToOne(() => Ad, (ad) => ad.reviews, { onDelete: 'CASCADE' })
+  ad: Ad;
+}

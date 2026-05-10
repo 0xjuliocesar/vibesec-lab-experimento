@@ -1,1 +1,64 @@
-import 'reflect-metadata';\nimport express from 'express';\nimport cors from 'cors';\nimport { createServer } from 'http';\nimport { Server as SocketIOServer } from 'socket.io';\nimport dotenv from 'dotenv';\nimport { AppDataSource } from './database/data-source';\nimport { errorHandler } from './middleware/errorHandler';\nimport { authRoutes } from './routes/auth.routes';\nimport { userRoutes } from './routes/user.routes';\nimport { adRoutes } from './routes/ad.routes';\nimport { messageRoutes } from './routes/message.routes';\nimport { reviewRoutes } from './routes/review.routes';\nimport { adminRoutes } from './routes/admin.routes';\nimport { setupSocketIO } from './socket/socket';\n\ndotenv.config();\n\nconst app = express();\nconst httpServer = createServer(app);\nconst io = new SocketIOServer(httpServer, {\n  cors: {\n    origin: process.env.FRONTEND_URL || 'http://localhost:3000',\n    credentials: true,\n  },\n});\n\napp.use(cors({\n  origin: process.env.FRONTEND_URL || 'http://localhost:3000',\n  credentials: true,\n}));\n\napp.use(express.json({ limit: '50mb' }));\napp.use(express.urlencoded({ limit: '50mb', extended: true }));\n\napp.use('/uploads', express.static('uploads'));\n\nAppDataSource.initialize()\n  .then(() => {\n    console.log('Database connected successfully');\n  })\n  .catch((error) => {\n    console.error('Database connection error:', error);\n    process.exit(1);\n  });\n\napp.use('/api/auth', authRoutes);\napp.use('/api/users', userRoutes);\napp.use('/api/ads', adRoutes);\napp.use('/api/messages', messageRoutes);\napp.use('/api/reviews', reviewRoutes);\napp.use('/api/admin', adminRoutes);\n\nsetupSocketIO(io);\n\napp.use(errorHandler);\n\nconst PORT = process.env.PORT || 3001;\n\nhttpServer.listen(PORT, () => {\n  console.log(`Server running on port ${PORT}`);\n});\n\nexport { io };\n
+import 'reflect-metadata';
+import express from 'express';
+import cors from 'cors';
+import { createServer } from 'http';
+import { Server as SocketIOServer } from 'socket.io';
+import dotenv from 'dotenv';
+import { AppDataSource } from './database/data-source';
+import { errorHandler } from './middleware/errorHandler';
+import { authRoutes } from './routes/auth.routes';
+import { userRoutes } from './routes/user.routes';
+import { adRoutes } from './routes/ad.routes';
+import { messageRoutes } from './routes/message.routes';
+import { reviewRoutes } from './routes/review.routes';
+import { adminRoutes } from './routes/admin.routes';
+import { setupSocketIO } from './socket/socket';
+
+dotenv.config();
+
+const app = express();
+const httpServer = createServer(app);
+const io = new SocketIOServer(httpServer, {
+  cors: {
+    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    credentials: true,
+  },
+});
+
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  credentials: true,
+}));
+
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+app.use('/uploads', express.static('uploads'));
+
+AppDataSource.initialize()
+  .then(() => {
+    console.log('Database connected successfully');
+  })
+  .catch((error) => {
+    console.error('Database connection error:', error);
+    process.exit(1);
+  });
+
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/ads', adRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/admin', adminRoutes);
+
+setupSocketIO(io);
+
+app.use(errorHandler);
+
+const PORT = process.env.PORT || 3001;
+
+httpServer.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+
+export { io };

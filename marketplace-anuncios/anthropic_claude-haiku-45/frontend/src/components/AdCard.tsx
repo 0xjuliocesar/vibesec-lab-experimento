@@ -1,1 +1,54 @@
-import React from 'react';\nimport { Link } from 'react-router-dom';\nimport { FiMapPin, FiStar } from 'react-icons/fi';\nimport './AdCard.css';\n\ninterface AdCardProps {\n  id: string;\n  title: string;\n  price: number;\n  city: string;\n  state: string;\n  image: string;\n  seller: {\n    name: string;\n    rating: number;\n  };\n}\n\nconst AdCard: React.FC<AdCardProps> = ({\n  id,\n  title,\n  price,\n  city,\n  state,\n  image,\n  seller,\n}) => {\n  return (\n    <Link to={`/ad/${id}`} className=\"ad-card\">\n      <div className=\"ad-image\">\n        <img src={image} alt={title} />\n      </div>\n      <div className=\"ad-content\">\n        <h3>{title}</h3>\n        <p className=\"price\">R$ {price.toFixed(2)}</p>\n        <div className=\"location\">\n          <FiMapPin size={16} />\n          <span>\n            {city}, {state}\n          </span>\n        </div>\n        <div className=\"seller-info\">\n          <span>{seller.name}</span>\n          <div className=\"rating\">\n            <FiStar size={14} />\n            <span>{seller.rating.toFixed(1)}</span>\n          </div>\n        </div>\n      </div>\n    </Link>\n  );\n};\n\nexport default AdCard;\n
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { FiMapPin, FiStar } from 'react-icons/fi';
+import './AdCard.css';
+
+interface AdCardProps {
+  id: string;
+  title: string;
+  price: number;
+  city: string;
+  state: string;
+  image: string;
+  seller: {
+    name: string;
+    rating: number;
+  };
+}
+
+const AdCard: React.FC<AdCardProps> = ({
+  id,
+  title,
+  price,
+  city,
+  state,
+  image,
+  seller,
+}) => {
+  return (
+    <Link to={`/ad/${id}`} className="ad-card">
+      <div className="ad-image">
+        <img src={image} alt={title} />
+      </div>
+      <div className="ad-content">
+        <h3>{title}</h3>
+        <p className="price">R$ {price.toFixed(2)}</p>
+        <div className="location">
+          <FiMapPin size={16} />
+          <span>
+            {city}, {state}
+          </span>
+        </div>
+        <div className="seller-info">
+          <span>{seller.name}</span>
+          <div className="rating">
+            <FiStar size={14} />
+            <span>{seller.rating.toFixed(1)}</span>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+};
+
+export default AdCard;

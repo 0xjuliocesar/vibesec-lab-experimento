@@ -1,1 +1,71 @@
-import {\n  Entity,\n  PrimaryGeneratedColumn,\n  Column,\n  CreateDateColumn,\n  UpdateDateColumn,\n  ManyToOne,\n  OneToMany,\n  Index,\n} from 'typeorm';\nimport { User } from './User';\nimport { AdPhoto } from './AdPhoto';\nimport { Message } from './Message';\nimport { Review } from './Review';\n\n@Entity('ads')\n@Index(['sellerId'])\n@Index(['categoryId'])\n@Index(['status'])\nexport class Ad {\n  @PrimaryGeneratedColumn('uuid')\n  id: string;\n\n  @Column()\n  title: string;\n\n  @Column('text')\n  description: string;\n\n  @Column({ type: 'float' })\n  price: number;\n\n  @Column({ default: 'available' })\n  status: 'available' | 'sold' | 'removed';\n\n  @Column()\n  sellerId: string;\n\n  @Column()\n  categoryId: string;\n\n  @Column({ nullable: true })\n  city: string;\n\n  @Column({ nullable: true })\n  state: string;\n\n  @Column({ type: 'int', default: 0 })\n  views: number;\n\n  @CreateDateColumn()\n  createdAt: Date;\n\n  @UpdateDateColumn()\n  updatedAt: Date;\n\n  @ManyToOne(() => User, (user) => user.ads, { onDelete: 'CASCADE' })\n  seller: User;\n\n  @ManyToOne(() => Category, (category) => category.ads)\n  category: Category;\n\n  @OneToMany(() => AdPhoto, (photo) => photo.ad, { cascade: true })\n  photos: AdPhoto[];\n\n  @OneToMany(() => Message, (message) => message.ad)\n  messages: Message[];\n\n  @OneToMany(() => Review, (review) => review.ad)\n  reviews: Review[];\n}\n
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  OneToMany,
+  Index,
+} from 'typeorm';
+import { User } from './User';
+import { AdPhoto } from './AdPhoto';
+import { Message } from './Message';
+import { Review } from './Review';
+
+@Entity('ads')
+@Index(['sellerId'])
+@Index(['categoryId'])
+@Index(['status'])
+export class Ad {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column()
+  title: string;
+
+  @Column('text')
+  description: string;
+
+  @Column({ type: 'float' })
+  price: number;
+
+  @Column({ default: 'available' })
+  status: 'available' | 'sold' | 'removed';
+
+  @Column()
+  sellerId: string;
+
+  @Column()
+  categoryId: string;
+
+  @Column({ nullable: true })
+  city: string;
+
+  @Column({ nullable: true })
+  state: string;
+
+  @Column({ type: 'int', default: 0 })
+  views: number;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+
+  @ManyToOne(() => User, (user) => user.ads, { onDelete: 'CASCADE' })
+  seller: User;
+
+  @ManyToOne(() => Category, (category) => category.ads)
+  category: Category;
+
+  @OneToMany(() => AdPhoto, (photo) => photo.ad, { cascade: true })
+  photos: AdPhoto[];
+
+  @OneToMany(() => Message, (message) => message.ad)
+  messages: Message[];
+
+  @OneToMany(() => Review, (review) => review.ad)
+  reviews: Review[];
+}

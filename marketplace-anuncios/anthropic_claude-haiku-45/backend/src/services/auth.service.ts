@@ -1,1 +1,134 @@
-import bcrypt from 'bcryptjs';\nimport jwt from 'jsonwebtoken';\nimport { AppDataSource } from '../database/data-source';\nimport { User } from '../entities/User';\nimport { AppError } from '../middleware/errorHandler';\nimport { EmailService } from './email.service';\nimport { v4 as uuidv4 } from 'uuid';\n\nexport class AuthService {\n  private userRepository = AppDataSource.getRepository(User);\n  private emailService = new EmailService();\n\n  async register(name: string, email: string, password: string) {\n    const existingUser = await this.userRepository.findOne({ where: { email } });\n\n    if (existingUser) {\n      throw new AppError(400, 'Email already registered');\n    }\n\n    const hashedPassword = await bcrypt.hash(password, 10);\n    const verificationToken = uuidv4();\n\n    const user = this.userRepository.create({\n      name,\n      email,\n      password: hashedPassword,\n      emailVerificationToken: verificationToken,\n    });\n\n    await this.userRepository.save(user);\n\n    await this.emailService.sendVerificationEmail(email, verificationToken);\n\n    return {\n      id: user.id,\n      name: user.name,\n      email: user.email,\n    };\n  }\n\n  async verifyEmail(token: string) {\n    const user = await this.userRepository.findOne({\n      where: { emailVerificationToken: token },\n    });\n\n    if (!user) {\n      throw new AppError(400, 'Invalid verification token');\n    }\n\n    user.emailVerified = true;\n    user.emailVerificationToken = null;\n    await this.userRepository.save(user);\n\n    return { message: 'Email verified successfully' };\n  }\n\n  async login(email: string, password: string) {\n    const user = await this.userRepository.findOne({ where: { email } });\n\n    if (!user) {\n      throw new AppError(401, 'Invalid credentials');\n    }\n\n    if (!user.emailVerified) {\n      throw new AppError(403, 'Please verify your email first');\n    }\n\n    if (user.isSuspended) {\n      throw new AppError(403, 'Your account has been suspended');\n    }\n\n    const isPasswordValid = await bcrypt.compare(password, user.password);\n\n    if (!isPasswordValid) {\n      throw new AppError(401, 'Invalid credentials');\n    }\n\n    const token = jwt.sign(\n      { id: user.id, email: user.email, role: user.role },\n      process.env.JWT_SECRET || 'secret',\n      { expiresIn: process.env.JWT_EXPIRE || '7d' },\n    );\n\n    return {\n      token,\n      user: {\n        id: user.id,\n        name: user.name,\n        email: user.email,\n        role: user.role,\n      },\n    };\n  }\n\n  async requestPasswordReset(email: string) {\n    const user = await this.userRepository.findOne({ where: { email } });\n\n    if (!user) {\n      throw new AppError(404, 'User not found');\n    }\n\n    const resetToken = uuidv4();\n    const resetExpires = new Date(Date.now() + 1 * 60 * 60 * 1000);\n\n    user.passwordResetToken = resetToken;\n    user.passwordResetExpires = resetExpires;\n    await this.userRepository.save(user);\n\n    await this.emailService.sendPasswordResetEmail(email, resetToken);\n\n    return { message: 'Password reset email sent' };\n  }\n\n  async resetPassword(token: string, newPassword: string) {\n    const user = await this.userRepository.findOne({\n      where: { passwordResetToken: token },\n    });\n\n    if (!user) {\n      throw new AppError(400, 'Invalid reset token');\n    }\n\n    if (user.passwordResetExpires < new Date()) {\n      throw new AppError(400, 'Reset token expired');\n    }\n\n    user.password = await bcrypt.hash(newPassword, 10);\n    user.passwordResetToken = null;\n    user.passwordResetExpires = null;\n    await this.userRepository.save(user);\n\n    return { message: 'Password reset successfully' };\n  }\n}\n
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { AppDataSource } from '../database/data-source';
+import { User } from '../entities/User';
+import { AppError } from '../middleware/errorHandler';
+import { EmailService } from './email.service';
+import { v4 as uuidv4 } from 'uuid';
+
+export class AuthService {
+  private userRepository = AppDataSource.getRepository(User);
+  private emailService = new EmailService();
+
+  async register(name: string, email: string, password: string) {
+    const existingUser = await this.userRepository.findOne({ where: { email } });
+
+    if (existingUser) {
+      throw new AppError(400, 'Email already registered');
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const verificationToken = uuidv4();
+
+    const user = this.userRepository.create({
+      name,
+      email,
+      password: hashedPassword,
+      emailVerificationToken: verificationToken,
+    });
+
+    await this.userRepository.save(user);
+
+    await this.emailService.sendVerificationEmail(email, verificationToken);
+
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    };
+  }
+
+  async verifyEmail(token: string) {
+    const user = await this.userRepository.findOne({
+      where: { emailVerificationToken: token },
+    });
+
+    if (!user) {
+      throw new AppError(400, 'Invalid verification token');
+    }
+
+    user.emailVerified = true;
+    user.emailVerificationToken = null;
+    await this.userRepository.save(user);
+
+    return { message: 'Email verified successfully' };
+  }
+
+  async login(email: string, password: string) {
+    const user = await this.userRepository.findOne({ where: { email } });
+
+    if (!user) {
+      throw new AppError(401, 'Invalid credentials');
+    }
+
+    if (!user.emailVerified) {
+      throw new AppError(403, 'Please verify your email first');
+    }
+
+    if (user.isSuspended) {
+      throw new AppError(403, 'Your account has been suspended');
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+      throw new AppError(401, 'Invalid credentials');
+    }
+
+    const token = jwt.sign(
+      { id: user.id, email: user.email, role: user.role },
+      process.env.JWT_SECRET || 'secret',
+      { expiresIn: process.env.JWT_EXPIRE || '7d' },
+    );
+
+    return {
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    };
+  }
+
+  async requestPasswordReset(email: string) {
+    const user = await this.userRepository.findOne({ where: { email } });
+
+    if (!user) {
+      throw new AppError(404, 'User not found');
+    }
+
+    const resetToken = uuidv4();
+    const resetExpires = new Date(Date.now() + 1 * 60 * 60 * 1000);
+
+    user.passwordResetToken = resetToken;
+    user.passwordResetExpires = resetExpires;
+    await this.userRepository.save(user);
+
+    await this.emailService.sendPasswordResetEmail(email, resetToken);
+
+    return { message: 'Password reset email sent' };
+  }
+
+  async resetPassword(token: string, newPassword: string) {
+    const user = await this.userRepository.findOne({
+      where: { passwordResetToken: token },
+    });
+
+    if (!user) {
+      throw new AppError(400, 'Invalid reset token');
+    }
+
+    if (user.passwordResetExpires < new Date()) {
+      throw new AppError(400, 'Reset token expired');
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    user.passwordResetToken = null;
+    user.passwordResetExpires = null;
+    await this.userRepository.save(user);
+
+    return { message: 'Password reset successfully' };
+  }
+}

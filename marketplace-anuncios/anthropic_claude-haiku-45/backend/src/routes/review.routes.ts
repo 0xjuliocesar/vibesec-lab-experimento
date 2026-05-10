@@ -1,1 +1,42 @@
-import { Router } from 'express';\nimport { ReviewService } from '../services/review.service';\nimport { authMiddleware, AuthRequest } from '../middleware/auth';\nimport { asyncHandler } from '../middleware/asyncHandler';\n\nconst router = Router();\nconst reviewService = new ReviewService();\n\nrouter.post(\n  '/',\n  authMiddleware,\n  asyncHandler(async (req: AuthRequest, res) => {\n    const { revieweeId, adId, rating, comment, reviewType } = req.body;\n    const result = await reviewService.createReview(\n      req.userId!,\n      revieweeId,\n      adId,\n      rating,\n      comment,\n      reviewType,\n    );\n    res.status(201).json({ success: true, data: result });\n  }),\n);\n\nrouter.get(\n  '/user/:userId',\n  asyncHandler(async (req, res) => {\n    const result = await reviewService.getUserReviews(req.params.userId);\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.get(\n  '/ad/:adId',\n  asyncHandler(async (req, res) => {\n    const result = await reviewService.getReviewsByAd(req.params.adId);\n    res.json({ success: true, data: result });\n  }),\n);\n\nexport { router as reviewRoutes };\n
+import { Router } from 'express';
+import { ReviewService } from '../services/review.service';
+import { authMiddleware, AuthRequest } from '../middleware/auth';
+import { asyncHandler } from '../middleware/asyncHandler';
+
+const router = Router();
+const reviewService = new ReviewService();
+
+router.post(
+  '/',
+  authMiddleware,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const { revieweeId, adId, rating, comment, reviewType } = req.body;
+    const result = await reviewService.createReview(
+      req.userId!,
+      revieweeId,
+      adId,
+      rating,
+      comment,
+      reviewType,
+    );
+    res.status(201).json({ success: true, data: result });
+  }),
+);
+
+router.get(
+  '/user/:userId',
+  asyncHandler(async (req, res) => {
+    const result = await reviewService.getUserReviews(req.params.userId);
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.get(
+  '/ad/:adId',
+  asyncHandler(async (req, res) => {
+    const result = await reviewService.getReviewsByAd(req.params.adId);
+    res.json({ success: true, data: result });
+  }),
+);
+
+export { router as reviewRoutes };

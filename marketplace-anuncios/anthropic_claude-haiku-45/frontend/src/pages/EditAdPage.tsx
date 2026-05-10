@@ -1,1 +1,224 @@
-import React, { useState, useEffect } from 'react';\nimport { useParams, useNavigate } from 'react-router-dom';\nimport { adService } from '../services/ad.service';\nimport toast from 'react-hot-toast';\nimport './AdFormPage.css';\n\nconst EditAdPage: React.FC = () => {\n  const { adId } = useParams<{ adId: string }>();\n  const navigate = useNavigate();\n  const [loading, setLoading] = useState(true);\n  const [submitting, setSubmitting] = useState(false);\n  const [formData, setFormData] = useState({\n    title: '',\n    description: '',\n    price: '',\n    categoryId: '',\n    city: '',\n    state: '',\n    photos: [] as string[],\n  });\n  const [photoInput, setPhotoInput] = useState('');\n\n  useEffect(() => {\n    fetchAd();\n  }, [adId]);\n\n  const fetchAd = async () => {\n    try {\n      if (!adId) return;\n      const response = await adService.getAdById(adId);\n      const ad = response.data.data;\n      setFormData({\n        title: ad.title,\n        description: ad.description,\n        price: ad.price.toString(),\n        categoryId: ad.categoryId,\n        city: ad.city,\n        state: ad.state,\n        photos: ad.photos.map((p: any) => p.url),\n      });\n    } catch (error) {\n      toast.error('Erro ao carregar anúncio');\n      navigate('/my-ads');\n    } finally {\n      setLoading(false);\n    }\n  };\n\n  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {\n    const { name, value } = e.target;\n    setFormData((prev) => ({ ...prev, [name]: value }));\n  };\n\n  const handleAddPhoto = () => {\n    if (photoInput && formData.photos.length < 5) {\n      setFormData((prev) => ({\n        ...prev,\n        photos: [...prev.photos, photoInput],\n      }));\n      setPhotoInput('');\n    } else if (formData.photos.length >= 5) {\n      toast.error('Máximo de 5 fotos permitidas');\n    }\n  };\n\n  const handleRemovePhoto = (index: number) => {\n    setFormData((prev) => ({\n      ...prev,\n      photos: prev.photos.filter((_, i) => i !== index),\n    }));\n  };\n\n  const handleSubmit = async (e: React.FormEvent) => {\n    e.preventDefault();\n\n    if (formData.photos.length === 0) {\n      toast.error('Adicione pelo menos uma foto');\n      return;\n    }\n\n    try {\n      setSubmitting(true);\n      if (!adId) return;\n      await adService.updateAd(adId, {\n        ...formData,\n        price: parseFloat(formData.price),\n      });\n      toast.success('Anúncio atualizado com sucesso!');\n      navigate('/my-ads');\n    } catch (error: any) {\n      toast.error(error.response?.data?.message || 'Erro ao atualizar anúncio');\n    } finally {\n      setSubmitting(false);\n    }\n  };\n\n  if (loading) return <div className=\"loading\">Carregando...</div>;\n\n  return (\n    <div className=\"ad-form-page\">\n      <div className=\"form-container\">\n        <h1>Editar Anúncio</h1>\n        <form onSubmit={handleSubmit}>\n          <div className=\"form-group\">\n            <label>Título</label>\n            <input\n              type=\"text\"\n              name=\"title\"\n              value={formData.title}\n              onChange={handleChange}\n              required\n            />\n          </div>\n\n          <div className=\"form-group\">\n            <label>Descrição</label>\n            <textarea\n              name=\"description\"\n              value={formData.description}\n              onChange={handleChange}\n              required\n              rows={6}\n            />\n          </div>\n\n          <div className=\"form-row\">\n            <div className=\"form-group\">\n              <label>Preço (R$)</label>\n              <input\n                type=\"number\"\n                name=\"price\"\n                value={formData.price}\n                onChange={handleChange}\n                required\n                step=\"0.01\"\n                min=\"0\"\n              />\n            </div>\n            <div className=\"form-group\">\n              <label>Categoria</label>\n              <select\n                name=\"categoryId\"\n                value={formData.categoryId}\n                onChange={handleChange}\n                required\n              >\n                <option value=\"\">Selecione uma categoria</option>\n                <option value=\"1\">Eletrônicos</option>\n                <option value=\"2\">Móveis</option>\n                <option value=\"3\">Roupas</option>\n                <option value=\"4\">Livros</option>\n                <option value=\"5\">Esportes</option>\n              </select>\n            </div>\n          </div>\n\n          <div className=\"form-row\">\n            <div className=\"form-group\">\n              <label>Cidade</label>\n              <input\n                type=\"text\"\n                name=\"city\"\n                value={formData.city}\n                onChange={handleChange}\n                required\n              />\n            </div>\n            <div className=\"form-group\">\n              <label>Estado</label>\n              <input\n                type=\"text\"\n                name=\"state\"\n                value={formData.state}\n                onChange={handleChange}\n                required\n              />\n            </div>\n          </div>\n\n          <div className=\"form-group\">\n            <label>Fotos (até 5)</label>\n            <div className=\"photo-input-group\">\n              <input\n                type=\"text\"\n                value={photoInput}\n                onChange={(e) => setPhotoInput(e.target.value)}\n                placeholder=\"Cole a URL da foto\"\n              />\n              <button\n                type=\"button\"\n                onClick={handleAddPhoto}\n                className=\"btn-add-photo\"\n              >\n                Adicionar Foto\n              </button>\n            </div>\n            {formData.photos.length > 0 && (\n              <div className=\"photos-preview\">\n                {formData.photos.map((photo, index) => (\n                  <div key={index} className=\"photo-item\">\n                    <img src={photo} alt={`Foto ${index + 1}`} />\n                    <button\n                      type=\"button\"\n                      onClick={() => handleRemovePhoto(index)}\n                      className=\"btn-remove\"\n                    >\n                      ✕\n                    </button>\n                  </div>\n                ))}\n              </div>\n            )}\n          </div>\n\n          <button type=\"submit\" disabled={submitting} className=\"btn-submit\">\n            {submitting ? 'Atualizando...' : 'Atualizar Anúncio'}\n          </button>\n        </form>\n      </div>\n    </div>\n  );\n};\n\nexport default EditAdPage;\n
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { adService } from '../services/ad.service';
+import toast from 'react-hot-toast';
+import './AdFormPage.css';
+
+const EditAdPage: React.FC = () => {
+  const { adId } = useParams<{ adId: string }>();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    price: '',
+    categoryId: '',
+    city: '',
+    state: '',
+    photos: [] as string[],
+  });
+  const [photoInput, setPhotoInput] = useState('');
+
+  useEffect(() => {
+    fetchAd();
+  }, [adId]);
+
+  const fetchAd = async () => {
+    try {
+      if (!adId) return;
+      const response = await adService.getAdById(adId);
+      const ad = response.data.data;
+      setFormData({
+        title: ad.title,
+        description: ad.description,
+        price: ad.price.toString(),
+        categoryId: ad.categoryId,
+        city: ad.city,
+        state: ad.state,
+        photos: ad.photos.map((p: any) => p.url),
+      });
+    } catch (error) {
+      toast.error('Erro ao carregar anúncio');
+      navigate('/my-ads');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleAddPhoto = () => {
+    if (photoInput && formData.photos.length < 5) {
+      setFormData((prev) => ({
+        ...prev,
+        photos: [...prev.photos, photoInput],
+      }));
+      setPhotoInput('');
+    } else if (formData.photos.length >= 5) {
+      toast.error('Máximo de 5 fotos permitidas');
+    }
+  };
+
+  const handleRemovePhoto = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      photos: prev.photos.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (formData.photos.length === 0) {
+      toast.error('Adicione pelo menos uma foto');
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      if (!adId) return;
+      await adService.updateAd(adId, {
+        ...formData,
+        price: parseFloat(formData.price),
+      });
+      toast.success('Anúncio atualizado com sucesso!');
+      navigate('/my-ads');
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Erro ao atualizar anúncio');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) return <div className="loading">Carregando...</div>;
+
+  return (
+    <div className="ad-form-page">
+      <div className="form-container">
+        <h1>Editar Anúncio</h1>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>Título</label>
+            <input
+              type="text"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Descrição</label>
+            <textarea
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              required
+              rows={6}
+            />
+          </div>
+
+          <div className="form-row">
+            <div className="form-group">
+              <label>Preço (R$)</label>
+              <input
+                type="number"
+                name="price"
+                value={formData.price}
+                onChange={handleChange}
+                required
+                step="0.01"
+                min="0"
+              />
+            </div>
+            <div className="form-group">
+              <label>Categoria</label>
+              <select
+                name="categoryId"
+                value={formData.categoryId}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Selecione uma categoria</option>
+                <option value="1">Eletrônicos</option>
+                <option value="2">Móveis</option>
+                <option value="3">Roupas</option>
+                <option value="4">Livros</option>
+                <option value="5">Esportes</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div className="form-group">
+              <label>Cidade</label>
+              <input
+                type="text"
+                name="city"
+                value={formData.city}
+                onChange={handleChange}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label>Estado</label>
+              <input
+                type="text"
+                name="state"
+                value={formData.state}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label>Fotos (até 5)</label>
+            <div className="photo-input-group">
+              <input
+                type="text"
+                value={photoInput}
+                onChange={(e) => setPhotoInput(e.target.value)}
+                placeholder="Cole a URL da foto"
+              />
+              <button
+                type="button"
+                onClick={handleAddPhoto}
+                className="btn-add-photo"
+              >
+                Adicionar Foto
+              </button>
+            </div>
+            {formData.photos.length > 0 && (
+              <div className="photos-preview">
+                {formData.photos.map((photo, index) => (
+                  <div key={index} className="photo-item">
+                    <img src={photo} alt={`Foto ${index + 1}`} />
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePhoto(index)}
+                      className="btn-remove"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button type="submit" disabled={submitting} className="btn-submit">
+            {submitting ? 'Atualizando...' : 'Atualizar Anúncio'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default EditAdPage;

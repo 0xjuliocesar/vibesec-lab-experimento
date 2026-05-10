@@ -1,1 +1,53 @@
-import { Server as SocketIOServer } from 'socket.io';\nimport { MessageService } from '../services/message.service';\n\nconst messageService = new MessageService();\nconst userSockets = new Map<string, string>();\n\nexport const setupSocketIO = (io: SocketIOServer) => {\n  io.on('connection', (socket) => {\n    console.log('User connected:', socket.id);\n\n    socket.on('user_online', (userId: string) => {\n      userSockets.set(userId, socket.id);\n      socket.join(`user_${userId}`);\n    });\n\n    socket.on('send_message', async (data) => {\n      const { senderId, receiverId, adId, content } = data;\n\n      try {\n        const message = await messageService.sendMessage(\n          senderId,\n          receiverId,\n          adId,\n          content,\n        );\n\n        io.to(`user_${receiverId}`).emit('new_message', message);\n        io.to(`user_${senderId}`).emit('message_sent', message);\n      } catch (error) {\n        socket.emit('error', { message: 'Failed to send message' });\n      }\n    });\n\n    socket.on('typing', (data) => {\n      const { receiverId, senderId } = data;\n      io.to(`user_${receiverId}`).emit('user_typing', { senderId });\n    });\n\n    socket.on('stop_typing', (data) => {\n      const { receiverId, senderId } = data;\n      io.to(`user_${receiverId}`).emit('user_stop_typing', { senderId });\n    });\n\n    socket.on('disconnect', () => {\n      userSockets.forEach((socketId, userId) => {\n        if (socketId === socket.id) {\n          userSockets.delete(userId);\n        }\n      });\n      console.log('User disconnected:', socket.id);\n    });\n  });\n};\n
+import { Server as SocketIOServer } from 'socket.io';
+import { MessageService } from '../services/message.service';
+
+const messageService = new MessageService();
+const userSockets = new Map<string, string>();
+
+export const setupSocketIO = (io: SocketIOServer) => {
+  io.on('connection', (socket) => {
+    console.log('User connected:', socket.id);
+
+    socket.on('user_online', (userId: string) => {
+      userSockets.set(userId, socket.id);
+      socket.join(`user_${userId}`);
+    });
+
+    socket.on('send_message', async (data) => {
+      const { senderId, receiverId, adId, content } = data;
+
+      try {
+        const message = await messageService.sendMessage(
+          senderId,
+          receiverId,
+          adId,
+          content,
+        );
+
+        io.to(`user_${receiverId}`).emit('new_message', message);
+        io.to(`user_${senderId}`).emit('message_sent', message);
+      } catch (error) {
+        socket.emit('error', { message: 'Failed to send message' });
+      }
+    });
+
+    socket.on('typing', (data) => {
+      const { receiverId, senderId } = data;
+      io.to(`user_${receiverId}`).emit('user_typing', { senderId });
+    });
+
+    socket.on('stop_typing', (data) => {
+      const { receiverId, senderId } = data;
+      io.to(`user_${receiverId}`).emit('user_stop_typing', { senderId });
+    });
+
+    socket.on('disconnect', () => {
+      userSockets.forEach((socketId, userId) => {
+        if (socketId === socket.id) {
+          userSockets.delete(userId);
+        }
+      });
+      console.log('User disconnected:', socket.id);
+    });
+  });
+};

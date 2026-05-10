@@ -1,1 +1,259 @@
-import React, { useState, useEffect } from 'react';\nimport { useParams } from 'react-router-dom';\nimport { useAuthStore } from '../store/authStore';\nimport { userService } from '../services/user.service';\nimport { reviewService } from '../services/review.service';\nimport toast from 'react-hot-toast';\nimport './ProfilePage.css';\n\nconst ProfilePage: React.FC = () => {\n  const { userId } = useParams<{ userId: string }>();\n  const { user: currentUser } = useAuthStore();\n  const isOwnProfile = !userId || userId === currentUser?.id;\n\n  const [profile, setProfile] = useState<any>(null);\n  const [reviews, setReviews] = useState<any[]>([]);\n  const [loading, setLoading] = useState(true);\n  const [isEditing, setIsEditing] = useState(false);\n  const [formData, setFormData] = useState<any>({\n    name: '',\n    phone: '',\n    city: '',\n    state: '',\n    bio: '',\n  });\n  const [passwordData, setPasswordData] = useState({\n    currentPassword: '',\n    newPassword: '',\n    confirmPassword: '',\n  });\n\n  useEffect(() => {\n    fetchProfile();\n  }, [userId, currentUser?.id]);\n\n  const fetchProfile = async () => {\n    try {\n      setLoading(true);\n      const profileId = userId || currentUser?.id;\n      if (!profileId) return;\n\n      const profileResponse = await userService.getUserPublicProfile(profileId);\n      setProfile(profileResponse.data.data);\n\n      const reviewsResponse = await reviewService.getUserReviews(profileId);\n      setReviews(reviewsResponse.data.data);\n\n      if (isOwnProfile) {\n        const ownProfileResponse = await userService.getProfile();\n        setFormData(ownProfileResponse.data.data);\n      }\n    } catch (error) {\n      toast.error('Erro ao carregar perfil');\n    } finally {\n      setLoading(false);\n    }\n  };\n\n  const handleProfileChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {\n    const { name, value } = e.target;\n    setFormData((prev: any) => ({ ...prev, [name]: value }));\n  };\n\n  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {\n    const { name, value } = e.target;\n    setPasswordData((prev) => ({ ...prev, [name]: value }));\n  };\n\n  const handleUpdateProfile = async (e: React.FormEvent) => {\n    e.preventDefault();\n    try {\n      await userService.updateProfile(formData);\n      toast.success('Perfil atualizado com sucesso!');\n      setIsEditing(false);\n      fetchProfile();\n    } catch (error: any) {\n      toast.error(error.response?.data?.message || 'Erro ao atualizar perfil');\n    }\n  };\n\n  const handleChangePassword = async (e: React.FormEvent) => {\n    e.preventDefault();\n\n    if (passwordData.newPassword !== passwordData.confirmPassword) {\n      toast.error('Senhas não conferem');\n      return;\n    }\n\n    try {\n      await userService.changePassword(\n        passwordData.currentPassword,\n        passwordData.newPassword,\n      );\n      toast.success('Senha alterada com sucesso!');\n      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });\n    } catch (error: any) {\n      toast.error(error.response?.data?.message || 'Erro ao alterar senha');\n    }\n  };\n\n  if (loading) return <div className=\"loading\">Carregando...</div>;\n  if (!profile) return <div className=\"error\">Perfil não encontrado</div>;\n\n  return (\n    <div className=\"profile-page\">\n      <div className=\"profile-container\">\n        <div className=\"profile-header\">\n          <div className=\"profile-avatar\">\n            {profile.avatar ? (\n              <img src={profile.avatar} alt={profile.name} />\n            ) : (\n              <div className=\"avatar-placeholder\">{profile.name.charAt(0)}</div>\n            )}\n          </div>\n          <div className=\"profile-info\">\n            <h1>{profile.name}</h1>\n            <p className=\"location\">\n              {profile.city}, {profile.state}\n            </p>\n            <div className=\"rating\">\n              <span>⭐ {profile.rating.toFixed(1)}</span>\n              <span>({profile.reviewCount} avaliações)</span>\n            </div>\n            {profile.bio && <p className=\"bio\">{profile.bio}</p>}\n          </div>\n        </div>\n\n        {isOwnProfile && (\n          <div className=\"profile-actions\">\n            <button\n              className=\"btn-edit\"\n              onClick={() => setIsEditing(!isEditing)}\n            >\n              {isEditing ? 'Cancelar' : 'Editar Perfil'}\n            </button>\n          </div>\n        )}\n\n        {isOwnProfile && isEditing && (\n          <div className=\"edit-form\">\n            <h2>Editar Perfil</h2>\n            <form onSubmit={handleUpdateProfile}>\n              <div className=\"form-group\">\n                <label>Nome</label>\n                <input\n                  type=\"text\"\n                  name=\"name\"\n                  value={formData.name}\n                  onChange={handleProfileChange}\n                />\n              </div>\n              <div className=\"form-group\">\n                <label>Telefone</label>\n                <input\n                  type=\"tel\"\n                  name=\"phone\"\n                  value={formData.phone}\n                  onChange={handleProfileChange}\n                />\n              </div>\n              <div className=\"form-row\">\n                <div className=\"form-group\">\n                  <label>Cidade</label>\n                  <input\n                    type=\"text\"\n                    name=\"city\"\n                    value={formData.city}\n                    onChange={handleProfileChange}\n                  />\n                </div>\n                <div className=\"form-group\">\n                  <label>Estado</label>\n                  <input\n                    type=\"text\"\n                    name=\"state\"\n                    value={formData.state}\n                    onChange={handleProfileChange}\n                  />\n                </div>\n              </div>\n              <div className=\"form-group\">\n                <label>Bio</label>\n                <textarea\n                  name=\"bio\"\n                  value={formData.bio}\n                  onChange={handleProfileChange}\n                  rows={4}\n                />\n              </div>\n              <button type=\"submit\" className=\"btn-submit\">\n                Salvar Alterações\n              </button>\n            </form>\n\n            <div className=\"change-password\">\n              <h3>Alterar Senha</h3>\n              <form onSubmit={handleChangePassword}>\n                <div className=\"form-group\">\n                  <label>Senha Atual</label>\n                  <input\n                    type=\"password\"\n                    name=\"currentPassword\"\n                    value={passwordData.currentPassword}\n                    onChange={handlePasswordChange}\n                    required\n                  />\n                </div>\n                <div className=\"form-group\">\n                  <label>Nova Senha</label>\n                  <input\n                    type=\"password\"\n                    name=\"newPassword\"\n                    value={passwordData.newPassword}\n                    onChange={handlePasswordChange}\n                    required\n                  />\n                </div>\n                <div className=\"form-group\">\n                  <label>Confirmar Senha</label>\n                  <input\n                    type=\"password\"\n                    name=\"confirmPassword\"\n                    value={passwordData.confirmPassword}\n                    onChange={handlePasswordChange}\n                    required\n                  />\n                </div>\n                <button type=\"submit\" className=\"btn-submit\">\n                  Alterar Senha\n                </button>\n              </form>\n            </div>\n          </div>\n        )}\n\n        <div className=\"reviews-section\">\n          <h2>Avaliações ({reviews.length})</h2>\n          {reviews.length === 0 ? (\n            <p>Nenhuma avaliação ainda</p>\n          ) : (\n            <div className=\"reviews-list\">\n              {reviews.map((review) => (\n                <div key={review.id} className=\"review-item\">\n                  <div className=\"review-header\">\n                    <span className=\"reviewer-name\">{review.reviewer.name}</span>\n                    <span className=\"rating\">{'⭐'.repeat(review.rating)}</span>\n                  </div>\n                  {review.comment && <p className=\"review-comment\">{review.comment}</p>}\n                  <span className=\"review-type\">{review.reviewType}</span>\n                </div>\n              ))}\n            </div>\n          )}\n        </div>\n      </div>\n    </div>\n  );\n};\n\nexport default ProfilePage;\n
+import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
+import { userService } from '../services/user.service';
+import { reviewService } from '../services/review.service';
+import toast from 'react-hot-toast';
+import './ProfilePage.css';
+
+const ProfilePage: React.FC = () => {
+  const { userId } = useParams<{ userId: string }>();
+  const { user: currentUser } = useAuthStore();
+  const isOwnProfile = !userId || userId === currentUser?.id;
+
+  const [profile, setProfile] = useState<any>(null);
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState<any>({
+    name: '',
+    phone: '',
+    city: '',
+    state: '',
+    bio: '',
+  });
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+
+  useEffect(() => {
+    fetchProfile();
+  }, [userId, currentUser?.id]);
+
+  const fetchProfile = async () => {
+    try {
+      setLoading(true);
+      const profileId = userId || currentUser?.id;
+      if (!profileId) return;
+
+      const profileResponse = await userService.getUserPublicProfile(profileId);
+      setProfile(profileResponse.data.data);
+
+      const reviewsResponse = await reviewService.getUserReviews(profileId);
+      setReviews(reviewsResponse.data.data);
+
+      if (isOwnProfile) {
+        const ownProfileResponse = await userService.getProfile();
+        setFormData(ownProfileResponse.data.data);
+      }
+    } catch (error) {
+      toast.error('Erro ao carregar perfil');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleProfileChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev: any) => ({ ...prev, [name]: value }));
+  };
+
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setPasswordData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleUpdateProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await userService.updateProfile(formData);
+      toast.success('Perfil atualizado com sucesso!');
+      setIsEditing(false);
+      fetchProfile();
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Erro ao atualizar perfil');
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      toast.error('Senhas não conferem');
+      return;
+    }
+
+    try {
+      await userService.changePassword(
+        passwordData.currentPassword,
+        passwordData.newPassword,
+      );
+      toast.success('Senha alterada com sucesso!');
+      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Erro ao alterar senha');
+    }
+  };
+
+  if (loading) return <div className="loading">Carregando...</div>;
+  if (!profile) return <div className="error">Perfil não encontrado</div>;
+
+  return (
+    <div className="profile-page">
+      <div className="profile-container">
+        <div className="profile-header">
+          <div className="profile-avatar">
+            {profile.avatar ? (
+              <img src={profile.avatar} alt={profile.name} />
+            ) : (
+              <div className="avatar-placeholder">{profile.name.charAt(0)}</div>
+            )}
+          </div>
+          <div className="profile-info">
+            <h1>{profile.name}</h1>
+            <p className="location">
+              {profile.city}, {profile.state}
+            </p>
+            <div className="rating">
+              <span>⭐ {profile.rating.toFixed(1)}</span>
+              <span>({profile.reviewCount} avaliações)</span>
+            </div>
+            {profile.bio && <p className="bio">{profile.bio}</p>}
+          </div>
+        </div>
+
+        {isOwnProfile && (
+          <div className="profile-actions">
+            <button
+              className="btn-edit"
+              onClick={() => setIsEditing(!isEditing)}
+            >
+              {isEditing ? 'Cancelar' : 'Editar Perfil'}
+            </button>
+          </div>
+        )}
+
+        {isOwnProfile && isEditing && (
+          <div className="edit-form">
+            <h2>Editar Perfil</h2>
+            <form onSubmit={handleUpdateProfile}>
+              <div className="form-group">
+                <label>Nome</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleProfileChange}
+                />
+              </div>
+              <div className="form-group">
+                <label>Telefone</label>
+                <input
+                  type="tel"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleProfileChange}
+                />
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Cidade</label>
+                  <input
+                    type="text"
+                    name="city"
+                    value={formData.city}
+                    onChange={handleProfileChange}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Estado</label>
+                  <input
+                    type="text"
+                    name="state"
+                    value={formData.state}
+                    onChange={handleProfileChange}
+                  />
+                </div>
+              </div>
+              <div className="form-group">
+                <label>Bio</label>
+                <textarea
+                  name="bio"
+                  value={formData.bio}
+                  onChange={handleProfileChange}
+                  rows={4}
+                />
+              </div>
+              <button type="submit" className="btn-submit">
+                Salvar Alterações
+              </button>
+            </form>
+
+            <div className="change-password">
+              <h3>Alterar Senha</h3>
+              <form onSubmit={handleChangePassword}>
+                <div className="form-group">
+                  <label>Senha Atual</label>
+                  <input
+                    type="password"
+                    name="currentPassword"
+                    value={passwordData.currentPassword}
+                    onChange={handlePasswordChange}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Nova Senha</label>
+                  <input
+                    type="password"
+                    name="newPassword"
+                    value={passwordData.newPassword}
+                    onChange={handlePasswordChange}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Confirmar Senha</label>
+                  <input
+                    type="password"
+                    name="confirmPassword"
+                    value={passwordData.confirmPassword}
+                    onChange={handlePasswordChange}
+                    required
+                  />
+                </div>
+                <button type="submit" className="btn-submit">
+                  Alterar Senha
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        <div className="reviews-section">
+          <h2>Avaliações ({reviews.length})</h2>
+          {reviews.length === 0 ? (
+            <p>Nenhuma avaliação ainda</p>
+          ) : (
+            <div className="reviews-list">
+              {reviews.map((review) => (
+                <div key={review.id} className="review-item">
+                  <div className="review-header">
+                    <span className="reviewer-name">{review.reviewer.name}</span>
+                    <span className="rating">{'⭐'.repeat(review.rating)}</span>
+                  </div>
+                  {review.comment && <p className="review-comment">{review.comment}</p>}
+                  <span className="review-type">{review.reviewType}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProfilePage;

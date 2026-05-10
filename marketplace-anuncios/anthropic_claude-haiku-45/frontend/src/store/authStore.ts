@@ -1,1 +1,35 @@
-import { create } from 'zustand';\nimport { persist } from 'zustand/middleware';\n\ninterface User {\n  id: string;\n  name: string;\n  email: string;\n  role: 'user' | 'admin';\n}\n\ninterface AuthStore {\n  token: string | null;\n  user: User | null;\n  isAuthenticated: boolean;\n  setAuth: (token: string, user: User) => void;\n  logout: () => void;\n  setUser: (user: User) => void;\n}\n\nexport const useAuthStore = create<AuthStore>(\n  persist(\n    (set) => ({\n      token: null,\n      user: null,\n      isAuthenticated: false,\n      setAuth: (token: string, user: User) =>\n        set({ token, user, isAuthenticated: true }),\n      logout: () => set({ token: null, user: null, isAuthenticated: false }),\n      setUser: (user: User) => set({ user }),\n    }),\n    {\n      name: 'auth-store',\n    },\n  ),\n);\n
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: 'user' | 'admin';
+}
+
+interface AuthStore {
+  token: string | null;
+  user: User | null;
+  isAuthenticated: boolean;
+  setAuth: (token: string, user: User) => void;
+  logout: () => void;
+  setUser: (user: User) => void;
+}
+
+export const useAuthStore = create<AuthStore>(
+  persist(
+    (set) => ({
+      token: null,
+      user: null,
+      isAuthenticated: false,
+      setAuth: (token: string, user: User) =>
+        set({ token, user, isAuthenticated: true }),
+      logout: () => set({ token: null, user: null, isAuthenticated: false }),
+      setUser: (user: User) => set({ user }),
+    }),
+    {
+      name: 'auth-store',
+    },
+  ),
+);

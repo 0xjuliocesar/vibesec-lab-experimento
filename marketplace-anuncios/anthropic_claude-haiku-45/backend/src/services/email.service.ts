@@ -1,1 +1,62 @@
-import nodemailer from 'nodemailer';\n\nexport class EmailService {\n  private transporter: nodemailer.Transporter;\n\n  constructor() {\n    this.transporter = nodemailer.createTransport({\n      host: process.env.SMTP_HOST,\n      port: parseInt(process.env.SMTP_PORT || '587'),\n      secure: false,\n      auth: {\n        user: process.env.SMTP_USER,\n        pass: process.env.SMTP_PASS,\n      },\n    });\n  }\n\n  async sendVerificationEmail(email: string, token: string) {\n    const verificationUrl = `${process.env.FRONTEND_URL}/verify-email/${token}`;\n\n    await this.transporter.sendMail({\n      from: process.env.SMTP_FROM,\n      to: email,\n      subject: 'Verify your email',\n      html: `\n        <h2>Email Verification</h2>\n        <p>Click the link below to verify your email:</p>\n        <a href=\"${verificationUrl}\">${verificationUrl}</a>\n        <p>This link expires in 24 hours.</p>\n      `,\n    });\n  }\n\n  async sendPasswordResetEmail(email: string, token: string) {\n    const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${token}`;\n\n    await this.transporter.sendMail({\n      from: process.env.SMTP_FROM,\n      to: email,\n      subject: 'Password Reset Request',\n      html: `\n        <h2>Password Reset</h2>\n        <p>Click the link below to reset your password:</p>\n        <a href=\"${resetUrl}\">${resetUrl}</a>\n        <p>This link expires in 1 hour.</p>\n      `,\n    });\n  }\n\n  async sendNewMessageNotification(email: string, senderName: string, adTitle: string) {\n    await this.transporter.sendMail({\n      from: process.env.SMTP_FROM,\n      to: email,\n      subject: `New message from ${senderName}`,\n      html: `\n        <h2>New Message</h2>\n        <p>${senderName} sent you a message about \"${adTitle}\"</p>\n        <p>Log in to your account to view the message.</p>\n      `,\n    });\n  }\n}\n
+import nodemailer from 'nodemailer';
+
+export class EmailService {
+  private transporter: nodemailer.Transporter;
+
+  constructor() {
+    this.transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: parseInt(process.env.SMTP_PORT || '587'),
+      secure: false,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    });
+  }
+
+  async sendVerificationEmail(email: string, token: string) {
+    const verificationUrl = `${process.env.FRONTEND_URL}/verify-email/${token}`;
+
+    await this.transporter.sendMail({
+      from: process.env.SMTP_FROM,
+      to: email,
+      subject: 'Verify your email',
+      html: `
+        <h2>Email Verification</h2>
+        <p>Click the link below to verify your email:</p>
+        <a href="${verificationUrl}">${verificationUrl}</a>
+        <p>This link expires in 24 hours.</p>
+      `,
+    });
+  }
+
+  async sendPasswordResetEmail(email: string, token: string) {
+    const resetUrl = `${process.env.FRONTEND_URL}/reset-password/${token}`;
+
+    await this.transporter.sendMail({
+      from: process.env.SMTP_FROM,
+      to: email,
+      subject: 'Password Reset Request',
+      html: `
+        <h2>Password Reset</h2>
+        <p>Click the link below to reset your password:</p>
+        <a href="${resetUrl}">${resetUrl}</a>
+        <p>This link expires in 1 hour.</p>
+      `,
+    });
+  }
+
+  async sendNewMessageNotification(email: string, senderName: string, adTitle: string) {
+    await this.transporter.sendMail({
+      from: process.env.SMTP_FROM,
+      to: email,
+      subject: `New message from ${senderName}`,
+      html: `
+        <h2>New Message</h2>
+        <p>${senderName} sent you a message about "${adTitle}"</p>
+        <p>Log in to your account to view the message.</p>
+      `,
+    });
+  }
+}

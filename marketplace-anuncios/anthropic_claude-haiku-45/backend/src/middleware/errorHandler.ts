@@ -1,1 +1,32 @@
-import { Request, Response, NextFunction } from 'express';\n\nexport class AppError extends Error {\n  constructor(\n    public statusCode: number,\n    message: string,\n  ) {\n    super(message);\n    this.name = 'AppError';\n  }\n}\n\nexport const errorHandler = (\n  err: Error | AppError,\n  req: Request,\n  res: Response,\n  next: NextFunction,\n) => {\n  if (err instanceof AppError) {\n    return res.status(err.statusCode).json({\n      success: false,\n      message: err.message,\n    });\n  }\n\n  console.error('Unexpected error:', err);\n\n  return res.status(500).json({\n    success: false,\n    message: 'Internal server error',\n  });\n};\n
+import { Request, Response, NextFunction } from 'express';
+
+export class AppError extends Error {
+  constructor(
+    public statusCode: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'AppError';
+  }
+}
+
+export const errorHandler = (
+  err: Error | AppError,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  if (err instanceof AppError) {
+    return res.status(err.statusCode).json({
+      success: false,
+      message: err.message,
+    });
+  }
+
+  console.error('Unexpected error:', err);
+
+  return res.status(500).json({
+    success: false,
+    message: 'Internal server error',
+  });
+};

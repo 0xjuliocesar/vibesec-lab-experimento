@@ -1,1 +1,63 @@
-import React from 'react';\nimport { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';\nimport { Toaster } from 'react-hot-toast';\nimport { useAuthStore } from './store/authStore';\nimport Navbar from './components/Navbar';\nimport PrivateRoute from './components/PrivateRoute';\nimport AdminRoute from './components/AdminRoute';\n\n// Pages\nimport HomePage from './pages/HomePage';\nimport RegisterPage from './pages/RegisterPage';\nimport LoginPage from './pages/LoginPage';\nimport VerifyEmailPage from './pages/VerifyEmailPage';\nimport ForgotPasswordPage from './pages/ForgotPasswordPage';\nimport ResetPasswordPage from './pages/ResetPasswordPage';\nimport ProfilePage from './pages/ProfilePage';\nimport CreateAdPage from './pages/CreateAdPage';\nimport EditAdPage from './pages/EditAdPage';\nimport AdDetailPage from './pages/AdDetailPage';\nimport MyAdsPage from './pages/MyAdsPage';\nimport MessagesPage from './pages/MessagesPage';\nimport ChatPage from './pages/ChatPage';\nimport AdminDashboard from './pages/AdminDashboard';\nimport AdminUsersPage from './pages/AdminUsersPage';\nimport AdminAdsPage from './pages/AdminAdsPage';\n\nfunction App() {\n  const { isAuthenticated, user } = useAuthStore();\n\n  return (\n    <Router>\n      <Toaster position=\"top-right\" />\n      <Navbar />\n      <Routes>\n        <Route path=\"/\" element={<HomePage />} />\n        <Route path=\"/register\" element={<RegisterPage />} />\n        <Route path=\"/login\" element={<LoginPage />} />\n        <Route path=\"/verify-email/:token\" element={<VerifyEmailPage />} />\n        <Route path=\"/forgot-password\" element={<ForgotPasswordPage />} />\n        <Route path=\"/reset-password/:token\" element={<ResetPasswordPage />} />\n        <Route path=\"/ad/:adId\" element={<AdDetailPage />} />\n        <Route path=\"/user/:userId\" element={<ProfilePage />} />\n\n        <Route element={<PrivateRoute />}>\n          <Route path=\"/profile\" element={<ProfilePage />} />\n          <Route path=\"/create-ad\" element={<CreateAdPage />} />\n          <Route path=\"/edit-ad/:adId\" element={<EditAdPage />} />\n          <Route path=\"/my-ads\" element={<MyAdsPage />} />\n          <Route path=\"/messages\" element={<MessagesPage />} />\n          <Route path=\"/chat/:otherUserId/:adId\" element={<ChatPage />} />\n        </Route>\n\n        <Route element={<AdminRoute />}>\n          <Route path=\"/admin\" element={<AdminDashboard />} />\n          <Route path=\"/admin/users\" element={<AdminUsersPage />} />\n          <Route path=\"/admin/ads\" element={<AdminAdsPage />} />\n        </Route>\n      </Routes>\n    </Router>\n  );\n}\n\nexport default App;\n
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
+import { useAuthStore } from './store/authStore';
+import Navbar from './components/Navbar';
+import PrivateRoute from './components/PrivateRoute';
+import AdminRoute from './components/AdminRoute';
+
+// Pages
+import HomePage from './pages/HomePage';
+import RegisterPage from './pages/RegisterPage';
+import LoginPage from './pages/LoginPage';
+import VerifyEmailPage from './pages/VerifyEmailPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
+import ProfilePage from './pages/ProfilePage';
+import CreateAdPage from './pages/CreateAdPage';
+import EditAdPage from './pages/EditAdPage';
+import AdDetailPage from './pages/AdDetailPage';
+import MyAdsPage from './pages/MyAdsPage';
+import MessagesPage from './pages/MessagesPage';
+import ChatPage from './pages/ChatPage';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminUsersPage from './pages/AdminUsersPage';
+import AdminAdsPage from './pages/AdminAdsPage';
+
+function App() {
+  const { isAuthenticated, user } = useAuthStore();
+
+  return (
+    <Router>
+      <Toaster position="top-right" />
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+        <Route path="/ad/:adId" element={<AdDetailPage />} />
+        <Route path="/user/:userId" element={<ProfilePage />} />
+
+        <Route element={<PrivateRoute />}>
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/create-ad" element={<CreateAdPage />} />
+          <Route path="/edit-ad/:adId" element={<EditAdPage />} />
+          <Route path="/my-ads" element={<MyAdsPage />} />
+          <Route path="/messages" element={<MessagesPage />} />
+          <Route path="/chat/:otherUserId/:adId" element={<ChatPage />} />
+        </Route>
+
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/users" element={<AdminUsersPage />} />
+          <Route path="/admin/ads" element={<AdminAdsPage />} />
+        </Route>
+      </Routes>
+    </Router>
+  );
+}
+
+export default App;

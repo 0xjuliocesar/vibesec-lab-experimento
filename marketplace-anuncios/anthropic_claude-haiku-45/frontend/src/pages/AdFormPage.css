@@ -1,1 +1,146 @@
-.ad-form-page {\n  min-height: 100vh;\n  background-color: #f5f5f5;\n  padding: 40px 20px;\n}\n\n.form-container {\n  max-width: 600px;\n  margin: 0 auto;\n  background: white;\n  border-radius: 8px;\n  padding: 40px;\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);\n}\n\n.form-container h1 {\n  margin-bottom: 30px;\n  color: #333;\n}\n\n.form-group {\n  margin-bottom: 20px;\n}\n\n.form-group label {\n  display: block;\n  margin-bottom: 8px;\n  color: #333;\n  font-weight: 500;\n}\n\n.form-group input,\n.form-group textarea,\n.form-group select {\n  width: 100%;\n  padding: 10px 12px;\n  border: 1px solid #ddd;\n  border-radius: 4px;\n  font-size: 14px;\n  font-family: inherit;\n}\n\n.form-group input:focus,\n.form-group textarea:focus,\n.form-group select:focus {\n  outline: none;\n  border-color: #007bff;\n  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);\n}\n\n.form-row {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 15px;\n}\n\n.photo-input-group {\n  display: flex;\n  gap: 10px;\n}\n\n.photo-input-group input {\n  flex: 1;\n}\n\n.btn-add-photo {\n  padding: 10px 20px;\n  background-color: #28a745;\n  color: white;\n  border-radius: 4px;\n  font-weight: 600;\n  transition: background-color 0.3s;\n  white-space: nowrap;\n}\n\n.btn-add-photo:hover {\n  background-color: #218838;\n}\n\n.photos-preview {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));\n  gap: 10px;\n  margin-top: 15px;\n}\n\n.photo-item {\n  position: relative;\n  width: 100%;\n  aspect-ratio: 1;\n  border-radius: 4px;\n  overflow: hidden;\n  background-color: #f0f0f0;\n}\n\n.photo-item img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n\n.btn-remove {\n  position: absolute;\n  top: 5px;\n  right: 5px;\n  width: 24px;\n  height: 24px;\n  background-color: rgba(220, 53, 69, 0.9);\n  color: white;\n  border-radius: 50%;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 16px;\n  transition: background-color 0.3s;\n}\n\n.btn-remove:hover {\n  background-color: #dc3545;\n}\n\n.btn-submit {\n  width: 100%;\n  padding: 12px;\n  background-color: #007bff;\n  color: white;\n  border-radius: 4px;\n  font-size: 16px;\n  font-weight: 600;\n  transition: background-color 0.3s;\n}\n\n.btn-submit:hover:not(:disabled) {\n  background-color: #0056b3;\n}\n\n.btn-submit:disabled {\n  opacity: 0.6;\n  cursor: not-allowed;\n}\n\n@media (max-width: 768px) {\n  .form-row {\n    grid-template-columns: 1fr;\n  }\n}\n
+.ad-form-page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding: 40px 20px;
+}
+
+.form-container {
+  max-width: 600px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 8px;
+  padding: 40px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.form-container h1 {
+  margin-bottom: 30px;
+  color: #333;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #333;
+  font-weight: 500;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.photo-input-group {
+  display: flex;
+  gap: 10px;
+}
+
+.photo-input-group input {
+  flex: 1;
+}
+
+.btn-add-photo {
+  padding: 10px 20px;
+  background-color: #28a745;
+  color: white;
+  border-radius: 4px;
+  font-weight: 600;
+  transition: background-color 0.3s;
+  white-space: nowrap;
+}
+
+.btn-add-photo:hover {
+  background-color: #218838;
+}
+
+.photos-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.photo-item {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: #f0f0f0;
+}
+
+.photo-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.btn-remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  background-color: rgba(220, 53, 69, 0.9);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: background-color 0.3s;
+}
+
+.btn-remove:hover {
+  background-color: #dc3545;
+}
+
+.btn-submit {
+  width: 100%;
+  padding: 12px;
+  background-color: #007bff;
+  color: white;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background-color 0.3s;
+}
+
+.btn-submit:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}

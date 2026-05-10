@@ -1,1 +1,26 @@
-import { create } from 'zustand';\n\ninterface Message {\n  id: string;\n  content: string;\n  senderId: string;\n  receiverId: string;\n  adId: string;\n  isRead: boolean;\n  createdAt: string;\n}\n\ninterface MessageStore {\n  messages: Message[];\n  addMessage: (message: Message) => void;\n  setMessages: (messages: Message[]) => void;\n  clearMessages: () => void;\n}\n\nexport const useMessageStore = create<MessageStore>((set) => ({\n  messages: [],\n  addMessage: (message: Message) =>\n    set((state) => ({ messages: [...state.messages, message] })),\n  setMessages: (messages: Message[]) => set({ messages }),\n  clearMessages: () => set({ messages: [] }),\n}));\n
+import { create } from 'zustand';
+
+interface Message {
+  id: string;
+  content: string;
+  senderId: string;
+  receiverId: string;
+  adId: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+interface MessageStore {
+  messages: Message[];
+  addMessage: (message: Message) => void;
+  setMessages: (messages: Message[]) => void;
+  clearMessages: () => void;
+}
+
+export const useMessageStore = create<MessageStore>((set) => ({
+  messages: [],
+  addMessage: (message: Message) =>
+    set((state) => ({ messages: [...state.messages, message] })),
+  setMessages: (messages: Message[]) => set({ messages }),
+  clearMessages: () => set({ messages: [] }),
+}));

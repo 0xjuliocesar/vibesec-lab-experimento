@@ -1,1 +1,15 @@
-import React from 'react';\nimport { Navigate, Outlet } from 'react-router-dom';\nimport { useAuthStore } from '../store/authStore';\n\nconst AdminRoute: React.FC = () => {\n  const { isAuthenticated, user } = useAuthStore();\n\n  return isAuthenticated && user?.role === 'admin' ? (\n    <Outlet />\n  ) : (\n    <Navigate to=\"/\" replace />\n  );\n};\n\nexport default AdminRoute;\n
+import React from 'react';
+import { Navigate, Outlet } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
+
+const AdminRoute: React.FC = () => {
+  const { isAuthenticated, user } = useAuthStore();
+
+  return isAuthenticated && user?.role === 'admin' ? (
+    <Outlet />
+  ) : (
+    <Navigate to="/" replace />
+  );
+};
+
+export default AdminRoute;

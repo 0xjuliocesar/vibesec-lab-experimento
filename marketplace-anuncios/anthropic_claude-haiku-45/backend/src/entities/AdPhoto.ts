@@ -1,1 +1,29 @@
-import {\n  Entity,\n  PrimaryGeneratedColumn,\n  Column,\n  ManyToOne,\n  CreateDateColumn,\n} from 'typeorm';\nimport { Ad } from './Ad';\n\n@Entity('ad_photos')\nexport class AdPhoto {\n  @PrimaryGeneratedColumn('uuid')\n  id: string;\n\n  @Column()\n  url: string;\n\n  @Column()\n  adId: string;\n\n  @Column({ type: 'int', default: 0 })\n  order: number;\n\n  @CreateDateColumn()\n  createdAt: Date;\n\n  @ManyToOne(() => Ad, (ad) => ad.photos, { onDelete: 'CASCADE' })\n  ad: Ad;\n}\n
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  CreateDateColumn,
+} from 'typeorm';
+import { Ad } from './Ad';
+
+@Entity('ad_photos')
+export class AdPhoto {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column()
+  url: string;
+
+  @Column()
+  adId: string;
+
+  @Column({ type: 'int', default: 0 })
+  order: number;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @ManyToOne(() => Ad, (ad) => ad.photos, { onDelete: 'CASCADE' })
+  ad: Ad;
+}

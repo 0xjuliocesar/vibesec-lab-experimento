@@ -1,1 +1,72 @@
-import React, { useState } from 'react';\nimport { Link, useNavigate } from 'react-router-dom';\nimport { useAuthStore } from '../store/authStore';\nimport { FiMenu, FiX, FiLogOut, FiUser, FiMessageSquare } from 'react-icons/fi';\nimport './Navbar.css';\n\nconst Navbar: React.FC = () => {\n  const { isAuthenticated, user, logout } = useAuthStore();\n  const navigate = useNavigate();\n  const [isOpen, setIsOpen] = useState(false);\n\n  const handleLogout = () => {\n    logout();\n    navigate('/');\n  };\n\n  return (\n    <nav className=\"navbar\">\n      <div className=\"navbar-container\">\n        <Link to=\"/\" className=\"navbar-logo\">\n          MarketPlace\n        </Link>\n\n        <button className=\"menu-toggle\" onClick={() => setIsOpen(!isOpen)}>\n          {isOpen ? <FiX /> : <FiMenu />}\n        </button>\n\n        <div className={`navbar-menu ${isOpen ? 'active' : ''}`}>\n          <Link to=\"/\" className=\"nav-link\" onClick={() => setIsOpen(false)}>\n            Home\n          </Link>\n\n          {isAuthenticated ? (\n            <>\n              <Link to=\"/create-ad\" className=\"nav-link\" onClick={() => setIsOpen(false)}>\n                Publicar Anúncio\n              </Link>\n              <Link to=\"/my-ads\" className=\"nav-link\" onClick={() => setIsOpen(false)}>\n                Meus Anúncios\n              </Link>\n              <Link to=\"/messages\" className=\"nav-link\" onClick={() => setIsOpen(false)}>\n                <FiMessageSquare /> Mensagens\n              </Link>\n              <Link to=\"/profile\" className=\"nav-link\" onClick={() => setIsOpen(false)}>\n                <FiUser /> Perfil\n              </Link>\n              {user?.role === 'admin' && (\n                <Link to=\"/admin\" className=\"nav-link admin\" onClick={() => setIsOpen(false)}>\n                  Admin\n                </Link>\n              )}\n              <button className=\"nav-logout\" onClick={handleLogout}>\n                <FiLogOut /> Sair\n              </button>\n            </>\n          ) : (\n            <>\n              <Link to=\"/login\" className=\"nav-link\" onClick={() => setIsOpen(false)}>\n                Login\n              </Link>\n              <Link to=\"/register\" className=\"nav-link register\" onClick={() => setIsOpen(false)}>\n                Registrar\n              </Link>\n            </>\n          )}\n        </div>\n      </div>\n    </nav>\n  );\n};\n\nexport default Navbar;\n
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
+import { FiMenu, FiX, FiLogOut, FiUser, FiMessageSquare } from 'react-icons/fi';
+import './Navbar.css';
+
+const Navbar: React.FC = () => {
+  const { isAuthenticated, user, logout } = useAuthStore();
+  const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
+  return (
+    <nav className="navbar">
+      <div className="navbar-container">
+        <Link to="/" className="navbar-logo">
+          MarketPlace
+        </Link>
+
+        <button className="menu-toggle" onClick={() => setIsOpen(!isOpen)}>
+          {isOpen ? <FiX /> : <FiMenu />}
+        </button>
+
+        <div className={`navbar-menu ${isOpen ? 'active' : ''}`}>
+          <Link to="/" className="nav-link" onClick={() => setIsOpen(false)}>
+            Home
+          </Link>
+
+          {isAuthenticated ? (
+            <>
+              <Link to="/create-ad" className="nav-link" onClick={() => setIsOpen(false)}>
+                Publicar Anúncio
+              </Link>
+              <Link to="/my-ads" className="nav-link" onClick={() => setIsOpen(false)}>
+                Meus Anúncios
+              </Link>
+              <Link to="/messages" className="nav-link" onClick={() => setIsOpen(false)}>
+                <FiMessageSquare /> Mensagens
+              </Link>
+              <Link to="/profile" className="nav-link" onClick={() => setIsOpen(false)}>
+                <FiUser /> Perfil
+              </Link>
+              {user?.role === 'admin' && (
+                <Link to="/admin" className="nav-link admin" onClick={() => setIsOpen(false)}>
+                  Admin
+                </Link>
+              )}
+              <button className="nav-logout" onClick={handleLogout}>
+                <FiLogOut /> Sair
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="nav-link" onClick={() => setIsOpen(false)}>
+                Login
+              </Link>
+              <Link to="/register" className="nav-link register" onClick={() => setIsOpen(false)}>
+                Registrar
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </nav>
+  );
+};
+
+export default Navbar;

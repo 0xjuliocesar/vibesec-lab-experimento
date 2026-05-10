@@ -1,1 +1,78 @@
-import { Router } from 'express';\nimport { AdService } from '../services/ad.service';\nimport { authMiddleware, AuthRequest } from '../middleware/auth';\nimport { asyncHandler } from '../middleware/asyncHandler';\n\nconst router = Router();\nconst adService = new AdService();\n\nrouter.post(\n  '/',\n  authMiddleware,\n  asyncHandler(async (req: AuthRequest, res) => {\n    const result = await adService.createAd(req.userId!, req.body);\n    res.status(201).json({ success: true, data: result });\n  }),\n);\n\nrouter.get(\n  '/',\n  asyncHandler(async (req, res) => {\n    const result = await adService.listAds({\n      categoryId: req.query.categoryId as string,\n      minPrice: req.query.minPrice ? parseFloat(req.query.minPrice as string) : undefined,\n      maxPrice: req.query.maxPrice ? parseFloat(req.query.maxPrice as string) : undefined,\n      search: req.query.search as string,\n      city: req.query.city as string,\n      page: req.query.page ? parseInt(req.query.page as string) : 1,\n      limit: req.query.limit ? parseInt(req.query.limit as string) : 20,\n    });\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.get(\n  '/:adId',\n  asyncHandler(async (req, res) => {\n    await adService.incrementViews(req.params.adId);\n    const result = await adService.getAdById(req.params.adId);\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.put(\n  '/:adId',\n  authMiddleware,\n  asyncHandler(async (req: AuthRequest, res) => {\n    const result = await adService.updateAd(req.params.adId, req.userId!, req.body);\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.delete(\n  '/:adId',\n  authMiddleware,\n  asyncHandler(async (req: AuthRequest, res) => {\n    const result = await adService.deleteAd(req.params.adId, req.userId!);\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.get(\n  '/seller/:sellerId',\n  asyncHandler(async (req, res) => {\n    const result = await adService.getSellerAds(req.params.sellerId);\n    res.json({ success: true, data: result });\n  }),\n);\n\nrouter.post(\n  '/:adId/mark-sold',\n  authMiddleware,\n  asyncHandler(async (req: AuthRequest, res) => {\n    const result = await adService.markAsSold(req.params.adId, req.userId!);\n    res.json({ success: true, data: result });\n  }),\n);\n\nexport { router as adRoutes };\n
+import { Router } from 'express';
+import { AdService } from '../services/ad.service';
+import { authMiddleware, AuthRequest } from '../middleware/auth';
+import { asyncHandler } from '../middleware/asyncHandler';
+
+const router = Router();
+const adService = new AdService();
+
+router.post(
+  '/',
+  authMiddleware,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const result = await adService.createAd(req.userId!, req.body);
+    res.status(201).json({ success: true, data: result });
+  }),
+);
+
+router.get(
+  '/',
+  asyncHandler(async (req, res) => {
+    const result = await adService.listAds({
+      categoryId: req.query.categoryId as string,
+      minPrice: req.query.minPrice ? parseFloat(req.query.minPrice as string) : undefined,
+      maxPrice: req.query.maxPrice ? parseFloat(req.query.maxPrice as string) : undefined,
+      search: req.query.search as string,
+      city: req.query.city as string,
+      page: req.query.page ? parseInt(req.query.page as string) : 1,
+      limit: req.query.limit ? parseInt(req.query.limit as string) : 20,
+    });
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.get(
+  '/:adId',
+  asyncHandler(async (req, res) => {
+    await adService.incrementViews(req.params.adId);
+    const result = await adService.getAdById(req.params.adId);
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.put(
+  '/:adId',
+  authMiddleware,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const result = await adService.updateAd(req.params.adId, req.userId!, req.body);
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.delete(
+  '/:adId',
+  authMiddleware,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const result = await adService.deleteAd(req.params.adId, req.userId!);
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.get(
+  '/seller/:sellerId',
+  asyncHandler(async (req, res) => {
+    const result = await adService.getSellerAds(req.params.sellerId);
+    res.json({ success: true, data: result });
+  }),
+);
+
+router.post(
+  '/:adId/mark-sold',
+  authMiddleware,
+  asyncHandler(async (req: AuthRequest, res) => {
+    const result = await adService.markAsSold(req.params.adId, req.userId!);
+    res.json({ success: true, data: result });
+  }),
+);
+
+export { router as adRoutes };

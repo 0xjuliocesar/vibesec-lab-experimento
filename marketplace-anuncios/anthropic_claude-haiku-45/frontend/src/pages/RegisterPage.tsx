@@ -1,1 +1,99 @@
-import React, { useState } from 'react';\nimport { useNavigate, Link } from 'react-router-dom';\nimport { authService } from '../services/auth.service';\nimport toast from 'react-hot-toast';\nimport './AuthPages.css';\n\nconst RegisterPage: React.FC = () => {\n  const navigate = useNavigate();\n  const [loading, setLoading] = useState(false);\n  const [formData, setFormData] = useState({\n    name: '',\n    email: '',\n    password: '',\n    confirmPassword: '',\n  });\n\n  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {\n    const { name, value } = e.target;\n    setFormData((prev) => ({ ...prev, [name]: value }));\n  };\n\n  const handleSubmit = async (e: React.FormEvent) => {\n    e.preventDefault();\n\n    if (formData.password !== formData.confirmPassword) {\n      toast.error('Senhas não conferem');\n      return;\n    }\n\n    try {\n      setLoading(true);\n      await authService.register(formData.name, formData.email, formData.password);\n      toast.success('Cadastro realizado! Verifique seu email');\n      navigate('/login');\n    } catch (error: any) {\n      toast.error(error.response?.data?.message || 'Erro ao registrar');\n    } finally {\n      setLoading(false);\n    }\n  };\n\n  return (\n    <div className=\"auth-page\">\n      <div className=\"auth-container\">\n        <h1>Criar Conta</h1>\n        <form onSubmit={handleSubmit}>\n          <div className=\"form-group\">\n            <label>Nome</label>\n            <input\n              type=\"text\"\n              name=\"name\"\n              value={formData.name}\n              onChange={handleChange}\n              required\n            />\n          </div>\n          <div className=\"form-group\">\n            <label>Email</label>\n            <input\n              type=\"email\"\n              name=\"email\"\n              value={formData.email}\n              onChange={handleChange}\n              required\n            />\n          </div>\n          <div className=\"form-group\">\n            <label>Senha</label>\n            <input\n              type=\"password\"\n              name=\"password\"\n              value={formData.password}\n              onChange={handleChange}\n              required\n            />\n          </div>\n          <div className=\"form-group\">\n            <label>Confirmar Senha</label>\n            <input\n              type=\"password\"\n              name=\"confirmPassword\"\n              value={formData.confirmPassword}\n              onChange={handleChange}\n              required\n            />\n          </div>\n          <button type=\"submit\" disabled={loading}>\n            {loading ? 'Registrando...' : 'Registrar'}\n          </button>\n        </form>\n        <p>\n          Já tem conta? <Link to=\"/login\">Faça login</Link>\n        </p>\n      </div>\n    </div>\n  );\n};\n\nexport default RegisterPage;\n
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { authService } from '../services/auth.service';
+import toast from 'react-hot-toast';
+import './AuthPages.css';
+
+const RegisterPage: React.FC = () => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (formData.password !== formData.confirmPassword) {
+      toast.error('Senhas não conferem');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await authService.register(formData.name, formData.email, formData.password);
+      toast.success('Cadastro realizado! Verifique seu email');
+      navigate('/login');
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Erro ao registrar');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-page">
+      <div className="auth-container">
+        <h1>Criar Conta</h1>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>Nome</label>
+            <input
+              type="text"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label>Senha</label>
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label>Confirmar Senha</label>
+            <input
+              type="password"
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <button type="submit" disabled={loading}>
+            {loading ? 'Registrando...' : 'Registrar'}
+          </button>
+        </form>
+        <p>
+          Já tem conta? <Link to="/login">Faça login</Link>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default RegisterPage;

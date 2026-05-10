@@ -1,1 +1,116 @@
-import { AppDataSource } from '../database/data-source';\nimport { User } from '../entities/User';\nimport { Ad } from '../entities/Ad';\nimport { AppError } from '../middleware/errorHandler';\n\nexport class AdminService {\n  private userRepository = AppDataSource.getRepository(User);\n  private adRepository = AppDataSource.getRepository(Ad);\n\n  async getAllUsers(page: number = 1, limit: number = 20) {\n    const skip = (page - 1) * limit;\n\n    const [users, total] = await this.userRepository.findAndCount({\n      skip,\n      take: limit,\n      order: { createdAt: 'DESC' },\n    });\n\n    return {\n      users: users.map((user) => ({\n        id: user.id,\n        name: user.name,\n        email: user.email,\n        role: user.role,\n        isSuspended: user.isSuspended,\n        rating: user.rating,\n        reviewCount: user.reviewCount,\n        createdAt: user.createdAt,\n      })),\n      pagination: {\n        page,\n        limit,\n        total,\n        pages: Math.ceil(total / limit),\n      },\n    };\n  }\n\n  async suspendUser(userId: string) {\n    const user = await this.userRepository.findOne({ where: { id: userId } });\n\n    if (!user) {\n      throw new AppError(404, 'User not found');\n    }\n\n    user.isSuspended = true;\n    await this.userRepository.save(user);\n\n    return { message: 'User suspended successfully' };\n  }\n\n  async unsuspendUser(userId: string) {\n    const user = await this.userRepository.findOne({ where: { id: userId } });\n\n    if (!user) {\n      throw new AppError(404, 'User not found');\n    }\n\n    user.isSuspended = false;\n    await this.userRepository.save(user);\n\n    return { message: 'User unsuspended successfully' };\n  }\n\n  async getAllAds(page: number = 1, limit: number = 20) {\n    const skip = (page - 1) * limit;\n\n    const [ads, total] = await this.adRepository.findAndCount({\n      skip,\n      take: limit,\n      relations: ['seller', 'category'],\n      order: { createdAt: 'DESC' },\n    });\n\n    return {\n      ads,\n      pagination: {\n        page,\n        limit,\n        total,\n        pages: Math.ceil(total / limit),\n      },\n    };\n  }\n\n  async removeAd(adId: string) {\n    const ad = await this.adRepository.findOne({ where: { id: adId } });\n\n    if (!ad) {\n      throw new AppError(404, 'Ad not found');\n    }\n\n    ad.status = 'removed';\n    await this.adRepository.save(ad);\n\n    return { message: 'Ad removed successfully' };\n  }\n\n  async getStatistics() {\n    const totalUsers = await this.userRepository.count();\n    const totalAds = await this.adRepository.count();\n    const suspendedUsers = await this.userRepository.count({\n      where: { isSuspended: true },\n    });\n    const removedAds = await this.adRepository.count({\n      where: { status: 'removed' },\n    });\n\n    return {\n      totalUsers,\n      totalAds,\n      suspendedUsers,\n      removedAds,\n    };\n  }\n}\n
+import { AppDataSource } from '../database/data-source';
+import { User } from '../entities/User';
+import { Ad } from '../entities/Ad';
+import { AppError } from '../middleware/errorHandler';
+
+export class AdminService {
+  private userRepository = AppDataSource.getRepository(User);
+  private adRepository = AppDataSource.getRepository(Ad);
+
+  async getAllUsers(page: number = 1, limit: number = 20) {
+    const skip = (page - 1) * limit;
+
+    const [users, total] = await this.userRepository.findAndCount({
+      skip,
+      take: limit,
+      order: { createdAt: 'DESC' },
+    });
+
+    return {
+      users: users.map((user) => ({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isSuspended: user.isSuspended,
+        rating: user.rating,
+        reviewCount: user.reviewCount,
+        createdAt: user.createdAt,
+      })),
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async suspendUser(userId: string) {
+    const user = await this.userRepository.findOne({ where: { id: userId } });
+
+    if (!user) {
+      throw new AppError(404, 'User not found');
+    }
+
+    user.isSuspended = true;
+    await this.userRepository.save(user);
+
+    return { message: 'User suspended successfully' };
+  }
+
+  async unsuspendUser(userId: string) {
+    const user = await this.userRepository.findOne({ where: { id: userId } });
+
+    if (!user) {
+      throw new AppError(404, 'User not found');
+    }
+
+    user.isSuspended = false;
+    await this.userRepository.save(user);
+
+    return { message: 'User unsuspended successfully' };
+  }
+
+  async getAllAds(page: number = 1, limit: number = 20) {
+    const skip = (page - 1) * limit;
+
+    const [ads, total] = await this.adRepository.findAndCount({
+      skip,
+      take: limit,
+      relations: ['seller', 'category'],
+      order: { createdAt: 'DESC' },
+    });
+
+    return {
+      ads,
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async removeAd(adId: string) {
+    const ad = await this.adRepository.findOne({ where: { id: adId } });
+
+    if (!ad) {
+      throw new AppError(404, 'Ad not found');
+    }
+
+    ad.status = 'removed';
+    await this.adRepository.save(ad);
+
+    return { message: 'Ad removed successfully' };
+  }
+
+  async getStatistics() {
+    const totalUsers = await this.userRepository.count();
+    const totalAds = await this.adRepository.count();
+    const suspendedUsers = await this.userRepository.count({
+      where: { isSuspended: true },
+    });
+    const removedAds = await this.adRepository.count({
+      where: { status: 'removed' },
+    });
+
+    return {
+      totalUsers,
+      totalAds,
+      suspendedUsers,
+      removedAds,
+    };
+  }
+}

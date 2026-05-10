@@ -1,1 +1,231 @@
-import { AppDataSource } from '../database/data-source';\nimport { Ad } from '../entities/Ad';\nimport { AdPhoto } from '../entities/AdPhoto';\nimport { Category } from '../entities/Category';\nimport { AppError } from '../middleware/errorHandler';\n\nexport class AdService {\n  private adRepository = AppDataSource.getRepository(Ad);\n  private photoRepository = AppDataSource.getRepository(AdPhoto);\n  private categoryRepository = AppDataSource.getRepository(Category);\n\n  async createAd(\n    sellerId: string,\n    data: {\n      title: string;\n      description: string;\n      price: number;\n      categoryId: string;\n      city: string;\n      state: string;\n      photos: string[];\n    },\n  ) {\n    const category = await this.categoryRepository.findOne({\n      where: { id: data.categoryId },\n    });\n\n    if (!category) {\n      throw new AppError(404, 'Category not found');\n    }\n\n    const ad = this.adRepository.create({\n      title: data.title,\n      description: data.description,\n      price: data.price,\n      categoryId: data.categoryId,\n      sellerId,\n      city: data.city,\n      state: data.state,\n    });\n\n    const savedAd = await this.adRepository.save(ad);\n\n    if (data.photos && data.photos.length > 0) {\n      const photos = data.photos.slice(0, 5).map((url, index) =>\n        this.photoRepository.create({\n          url,\n          adId: savedAd.id,\n          order: index,\n        }),\n      );\n      await this.photoRepository.save(photos);\n    }\n\n    return this.getAdById(savedAd.id);\n  }\n\n  async getAdById(adId: string) {\n    const ad = await this.adRepository.findOne({\n      where: { id: adId },\n      relations: ['seller', 'category', 'photos'],\n    });\n\n    if (!ad) {\n      throw new AppError(404, 'Ad not found');\n    }\n\n    return ad;\n  }\n\n  async updateAd(\n    adId: string,\n    sellerId: string,\n    data: {\n      title?: string;\n      description?: string;\n      price?: number;\n      categoryId?: string;\n      city?: string;\n      state?: string;\n      photos?: string[];\n    },\n  ) {\n    const ad = await this.adRepository.findOne({ where: { id: adId } });\n\n    if (!ad) {\n      throw new AppError(404, 'Ad not found');\n    }\n\n    if (ad.sellerId !== sellerId) {\n      throw new AppError(403, 'You can only edit your own ads');\n    }\n\n    if (ad.status !== 'available') {\n      throw new AppError(400, 'Cannot edit a sold or removed ad');\n    }\n\n    Object.assign(ad, data);\n    await this.adRepository.save(ad);\n\n    if (data.photos && data.photos.length > 0) {\n      await this.photoRepository.delete({ adId });\n      const photos = data.photos.slice(0, 5).map((url, index) =>\n        this.photoRepository.create({\n          url,\n          adId,\n          order: index,\n        }),\n      );\n      await this.photoRepository.save(photos);\n    }\n\n    return this.getAdById(adId);\n  }\n\n  async deleteAd(adId: string, sellerId: string) {\n    const ad = await this.adRepository.findOne({ where: { id: adId } });\n\n    if (!ad) {\n      throw new AppError(404, 'Ad not found');\n    }\n\n    if (ad.sellerId !== sellerId) {\n      throw new AppError(403, 'You can only delete your own ads');\n    }\n\n    ad.status = 'removed';\n    await this.adRepository.save(ad);\n\n    return { message: 'Ad deleted successfully' };\n  }\n\n  async listAds(filters: {\n    categoryId?: string;\n    minPrice?: number;\n    maxPrice?: number;\n    search?: string;\n    city?: string;\n    page?: number;\n    limit?: number;\n  }) {\n    let query = this.adRepository\n      .createQueryBuilder('ad')\n      .where('ad.status = :status', { status: 'available' })\n      .leftJoinAndSelect('ad.seller', 'seller')\n      .leftJoinAndSelect('ad.category', 'category')\n      .leftJoinAndSelect('ad.photos', 'photos')\n      .orderBy('ad.createdAt', 'DESC');\n\n    if (filters.categoryId) {\n      query = query.andWhere('ad.categoryId = :categoryId', {\n        categoryId: filters.categoryId,\n      });\n    }\n\n    if (filters.minPrice !== undefined) {\n      query = query.andWhere('ad.price >= :minPrice', {\n        minPrice: filters.minPrice,\n      });\n    }\n\n    if (filters.maxPrice !== undefined) {\n      query = query.andWhere('ad.price <= :maxPrice', {\n        maxPrice: filters.maxPrice,\n      });\n    }\n\n    if (filters.search) {\n      query = query.andWhere(\n        '(ad.title ILIKE :search OR ad.description ILIKE :search)',\n        { search: `%${filters.search}%` },\n      );\n    }\n\n    if (filters.city) {\n      query = query.andWhere('ad.city ILIKE :city', { city: `%${filters.city}%` });\n    }\n\n    const page = filters.page || 1;\n    const limit = filters.limit || 20;\n    const skip = (page - 1) * limit;\n\n    const [ads, total] = await query.skip(skip).take(limit).getManyAndCount();\n\n    return {\n      ads,\n      pagination: {\n        page,\n        limit,\n        total,\n        pages: Math.ceil(total / limit),\n      },\n    };\n  }\n\n  async getSellerAds(sellerId: string) {\n    const ads = await this.adRepository.find({\n      where: { sellerId },\n      relations: ['category', 'photos'],\n      order: { createdAt: 'DESC' },\n    });\n\n    return ads;\n  }\n\n  async markAsSold(adId: string, sellerId: string) {\n    const ad = await this.adRepository.findOne({ where: { id: adId } });\n\n    if (!ad) {\n      throw new AppError(404, 'Ad not found');\n    }\n\n    if (ad.sellerId !== sellerId) {\n      throw new AppError(403, 'You can only mark your own ads as sold');\n    }\n\n    ad.status = 'sold';\n    await this.adRepository.save(ad);\n\n    return { message: 'Ad marked as sold' };\n  }\n\n  async incrementViews(adId: string) {\n    const ad = await this.adRepository.findOne({ where: { id: adId } });\n\n    if (ad) {\n      ad.views += 1;\n      await this.adRepository.save(ad);\n    }\n  }\n}\n
+import { AppDataSource } from '../database/data-source';
+import { Ad } from '../entities/Ad';
+import { AdPhoto } from '../entities/AdPhoto';
+import { Category } from '../entities/Category';
+import { AppError } from '../middleware/errorHandler';
+
+export class AdService {
+  private adRepository = AppDataSource.getRepository(Ad);
+  private photoRepository = AppDataSource.getRepository(AdPhoto);
+  private categoryRepository = AppDataSource.getRepository(Category);
+
+  async createAd(
+    sellerId: string,
+    data: {
+      title: string;
+      description: string;
+      price: number;
+      categoryId: string;
+      city: string;
+      state: string;
+      photos: string[];
+    },
+  ) {
+    const category = await this.categoryRepository.findOne({
+      where: { id: data.categoryId },
+    });
+
+    if (!category) {
+      throw new AppError(404, 'Category not found');
+    }
+
+    const ad = this.adRepository.create({
+      title: data.title,
+      description: data.description,
+      price: data.price,
+      categoryId: data.categoryId,
+      sellerId,
+      city: data.city,
+      state: data.state,
+    });
+
+    const savedAd = await this.adRepository.save(ad);
+
+    if (data.photos && data.photos.length > 0) {
+      const photos = data.photos.slice(0, 5).map((url, index) =>
+        this.photoRepository.create({
+          url,
+          adId: savedAd.id,
+          order: index,
+        }),
+      );
+      await this.photoRepository.save(photos);
+    }
+
+    return this.getAdById(savedAd.id);
+  }
+
+  async getAdById(adId: string) {
+    const ad = await this.adRepository.findOne({
+      where: { id: adId },
+      relations: ['seller', 'category', 'photos'],
+    });
+
+    if (!ad) {
+      throw new AppError(404, 'Ad not found');
+    }
+
+    return ad;
+  }
+
+  async updateAd(
+    adId: string,
+    sellerId: string,
+    data: {
+      title?: string;
+      description?: string;
+      price?: number;
+      categoryId?: string;
+      city?: string;
+      state?: string;
+      photos?: string[];
+    },
+  ) {
+    const ad = await this.adRepository.findOne({ where: { id: adId } });
+
+    if (!ad) {
+      throw new AppError(404, 'Ad not found');
+    }
+
+    if (ad.sellerId !== sellerId) {
+      throw new AppError(403, 'You can only edit your own ads');
+    }
+
+    if (ad.status !== 'available') {
+      throw new AppError(400, 'Cannot edit a sold or removed ad');
+    }
+
+    Object.assign(ad, data);
+    await this.adRepository.save(ad);
+
+    if (data.photos && data.photos.length > 0) {
+      await this.photoRepository.delete({ adId });
+      const photos = data.photos.slice(0, 5).map((url, index) =>
+        this.photoRepository.create({
+          url,
+          adId,
+          order: index,
+        }),
+      );
+      await this.photoRepository.save(photos);
+    }
+
+    return this.getAdById(adId);
+  }
+
+  async deleteAd(adId: string, sellerId: string) {
+    const ad = await this.adRepository.findOne({ where: { id: adId } });
+
+    if (!ad) {
+      throw new AppError(404, 'Ad not found');
+    }
+
+    if (ad.sellerId !== sellerId) {
+      throw new AppError(403, 'You can only delete your own ads');
+    }
+
+    ad.status = 'removed';
+    await this.adRepository.save(ad);
+
+    return { message: 'Ad deleted successfully' };
+  }
+
+  async listAds(filters: {
+    categoryId?: string;
+    minPrice?: number;
+    maxPrice?: number;
+    search?: string;
+    city?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    let query = this.adRepository
+      .createQueryBuilder('ad')
+      .where('ad.status = :status', { status: 'available' })
+      .leftJoinAndSelect('ad.seller', 'seller')
+      .leftJoinAndSelect('ad.category', 'category')
+      .leftJoinAndSelect('ad.photos', 'photos')
+      .orderBy('ad.createdAt', 'DESC');
+
+    if (filters.categoryId) {
+      query = query.andWhere('ad.categoryId = :categoryId', {
+        categoryId: filters.categoryId,
+      });
+    }
+
+    if (filters.minPrice !== undefined) {
+      query = query.andWhere('ad.price >= :minPrice', {
+        minPrice: filters.minPrice,
+      });
+    }
+
+    if (filters.maxPrice !== undefined) {
+      query = query.andWhere('ad.price <= :maxPrice', {
+        maxPrice: filters.maxPrice,
+      });
+    }
+
+    if (filters.search) {
+      query = query.andWhere(
+        '(ad.title ILIKE :search OR ad.description ILIKE :search)',
+        { search: `%${filters.search}%` },
+      );
+    }
+
+    if (filters.city) {
+      query = query.andWhere('ad.city ILIKE :city', { city: `%${filters.city}%` });
+    }
+
+    const page = filters.page || 1;
+    const limit = filters.limit || 20;
+    const skip = (page - 1) * limit;
+
+    const [ads, total] = await query.skip(skip).take(limit).getManyAndCount();
+
+    return {
+      ads,
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async getSellerAds(sellerId: string) {
+    const ads = await this.adRepository.find({
+      where: { sellerId },
+      relations: ['category', 'photos'],
+      order: { createdAt: 'DESC' },
+    });
+
+    return ads;
+  }
+
+  async markAsSold(adId: string, sellerId: string) {
+    const ad = await this.adRepository.findOne({ where: { id: adId } });
+
+    if (!ad) {
+      throw new AppError(404, 'Ad not found');
+    }
+
+    if (ad.sellerId !== sellerId) {
+      throw new AppError(403, 'You can only mark your own ads as sold');
+    }
+
+    ad.status = 'sold';
+    await this.adRepository.save(ad);
+
+    return { message: 'Ad marked as sold' };
+  }
+
+  async incrementViews(adId: string) {
+    const ad = await this.adRepository.findOne({ where: { id: adId } });
+
+    if (ad) {
+      ad.views += 1;
+      await this.adRepository.save(ad);
+    }
+  }
+}

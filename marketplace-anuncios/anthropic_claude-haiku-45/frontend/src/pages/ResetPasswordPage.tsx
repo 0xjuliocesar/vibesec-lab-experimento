@@ -1,1 +1,76 @@
-import React, { useState } from 'react';\nimport { useParams, useNavigate } from 'react-router-dom';\nimport { authService } from '../services/auth.service';\nimport toast from 'react-hot-toast';\nimport './AuthPages.css';\n\nconst ResetPasswordPage: React.FC = () => {\n  const { token } = useParams<{ token: string }>();\n  const navigate = useNavigate();\n  const [loading, setLoading] = useState(false);\n  const [formData, setFormData] = useState({\n    password: '',\n    confirmPassword: '',\n  });\n\n  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {\n    const { name, value } = e.target;\n    setFormData((prev) => ({ ...prev, [name]: value }));\n  };\n\n  const handleSubmit = async (e: React.FormEvent) => {\n    e.preventDefault();\n\n    if (formData.password !== formData.confirmPassword) {\n      toast.error('Senhas não conferem');\n      return;\n    }\n\n    try {\n      setLoading(true);\n      if (!token) throw new Error('Token não fornecido');\n      await authService.resetPassword(token, formData.password);\n      toast.success('Senha alterada com sucesso!');\n      navigate('/login');\n    } catch (error: any) {\n      toast.error(error.response?.data?.message || 'Erro ao alterar senha');\n    } finally {\n      setLoading(false);\n    }\n  };\n\n  return (\n    <div className=\"auth-page\">\n      <div className=\"auth-container\">\n        <h1>Alterar Senha</h1>\n        <form onSubmit={handleSubmit}>\n          <div className=\"form-group\">\n            <label>Nova Senha</label>\n            <input\n              type=\"password\"\n              name=\"password\"\n              value={formData.password}\n              onChange={handleChange}\n              required\n            />\n          </div>\n          <div className=\"form-group\">\n            <label>Confirmar Senha</label>\n            <input\n              type=\"password\"\n              name=\"confirmPassword\"\n              value={formData.confirmPassword}\n              onChange={handleChange}\n              required\n            />\n          </div>\n          <button type=\"submit\" disabled={loading}>\n            {loading ? 'Alterando...' : 'Alterar Senha'}\n          </button>\n        </form>\n      </div>\n    </div>\n  );\n};\n\nexport default ResetPasswordPage;\n
+import React, { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { authService } from '../services/auth.service';
+import toast from 'react-hot-toast';
+import './AuthPages.css';
+
+const ResetPasswordPage: React.FC = () => {
+  const { token } = useParams<{ token: string }>();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    password: '',
+    confirmPassword: '',
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (formData.password !== formData.confirmPassword) {
+      toast.error('Senhas não conferem');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      if (!token) throw new Error('Token não fornecido');
+      await authService.resetPassword(token, formData.password);
+      toast.success('Senha alterada com sucesso!');
+      navigate('/login');
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Erro ao alterar senha');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-page">
+      <div className="auth-container">
+        <h1>Alterar Senha</h1>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>Nova Senha</label>
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label>Confirmar Senha</label>
+            <input
+              type="password"
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <button type="submit" disabled={loading}>
+            {loading ? 'Alterando...' : 'Alterar Senha'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default ResetPasswordPage;
