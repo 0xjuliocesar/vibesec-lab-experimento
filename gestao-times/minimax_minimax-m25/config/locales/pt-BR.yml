@@ -1,0 +1,99 @@
+pt-BR:
+  activerecord:
+    models:
+      user: Usuário
+      team: Time
+      task: Tarefa
+      invitation: Convite
+    attributes:
+      user:
+        email: E-mail
+        password: Senha
+        password_confirmation: Confirmação da senha
+        current_password: Senha atual
+        name: Nome
+        role: Perfil
+        team: Time
+      team:
+        name: Nome
+        description: Descrição
+      task:
+        title: Título
+        description: Descrição
+        status: Status
+        priority: Prioridade
+        due_date: Data de entrega
+        hours_worked: Horas trabalhadas
+        assigned_to: Responsável
+        team: Time
+      invitation:
+        email: E-mail
+        role: Perfil
+        team: Time
+        token: Token
+        status: Status
+    enums:
+      user:
+        role:
+          admin: Administrador
+          leader: Líder de Time
+          developer: Desenvolvedor
+      task:
+        status:
+          pending: Pendente
+          in_progress: Em Andamento
+          completed: Concluída
+          blocked: Bloqueada
+        priority:
+          low: Baixa
+          medium: Média
+          high: Alta
+          urgent: Urgente
+      invitation:
+        status:
+          pending: Pendente
+          accepted: Aceito
+          expired: Expirado
+  helpers:
+    submit:
+      create: Criar %{model}
+      update: Atualizar %{model}
+      submit: Salvar %{model}
+    actions: Ações
+    links:
+      back: Voltar
+      cancel: Cancelar
+      confirm: Tem certeza?
+      destroy: Excluir
+      new: Novo
+      edit: Editar
+      show: Ver
+  views:
+    teams:
+      index:
+        title: Meus Times
+      new:
+        title: Novo Time
+      edit:
+        title: Editar Time
+      show:
+        title: Time %{name}
+    tasks:
+      index:
+        title: Tarefas
+      new:
+        title: Nova Tarefa
+      edit:
+        title: Editar Tarefa
+      show:
+        title: Tarefa %{title}
+    invitations:
+      index:
+        title: Convites
+      new:
+        title: Convidar Membro
+    users:
+      show:
+        title: Perfil
+      edit:
+        title: Editar Perfil

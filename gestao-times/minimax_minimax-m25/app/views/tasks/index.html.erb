@@ -1,0 +1,54 @@
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1><i class="fas fa-tasks"></i> Tarefas</h1>
+      <% if current_user.leader? || current_user.admin? %>
+        <%= link_to 'Nova Tarefa', new_task_path, class: 'btn btn-primary' %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>Tarefa</th>
+          <th>Time</th>
+          <th>Responsável</th>
+          <th>Prioridade</th>
+          <th>Status</th>
+          <th>Prazo</th>
+          <th>Horas</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @tasks.each do |task| %>
+          <tr class="<%= 'table-warning' if task.overdue? %>">
+            <td><%= link_to task.title, task %></td>
+            <td><%= task.team.name %></td>
+            <td><%= task.assigned_to&.name || 'Não atribuída' %></td>
+            <td><span class="badge bg-<%= priority_color(task.priority) %>"><%= task.priority_label %></span></td>
+            <td><span class="badge bg-<%= task_status_color(task.status) %>"><%= task.status_label %></span></td>
+            <td><%= task.due_date&.strftime('%d/%m/%Y') || 'Não definido' %></td>
+            <td><%= task.hours_worked %></td>
+            <td>
+              <%= link_to 'Ver', task, class: 'btn btn-sm btn-outline-primary' %>
+              <% if current_user.can_manage_team?(task.team) || current_user.admin? %>
+                <%= link_to 'Editar', edit_task_path(task), class: 'btn btn-sm btn-outline-secondary' %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <% if @tasks.empty? %>
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Nenhuma tarefa encontrada.
+      </div>
+    <% end %>
+  </div>
+</div>

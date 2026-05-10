@@ -1,0 +1,135 @@
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1><i class="fas fa-user-friends"></i> <%= @team.name %></h1>
+      <div>
+        <% if current_user.can_manage_team?(@team) %>
+          <%= link_to 'Editar', edit_team_path(@team), class: 'btn btn-outline-secondary' %>
+          <%= link_to 'Nova Tarefa', new_team_task_path(@team), class: 'btn btn-success' %>
+          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="inviteModal">
+            <i class="fas fa-user-plus"></i> Convidar Membro
+          </button>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-body">
+        <% if @team.description.present? %>
+          <p><strong>Descrição:</strong> <%= @team.description %></p>
+        <% end %>
+        <p><strong>Líder:</strong> <%= @team.leader&.name || 'Não definido' %></p>
+        <p><strong>Progresso:</strong> <%= @team.progress_percentage %>% das tarefas concluídas</p>
+        <div class="progress" style="height: 25px;">
+          <div class="progress-bar bg-success" role="progressbar" style="width: <%= @team.progress_percentage %>%">
+            <strong><%= @team.progress_percentage %>%</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="fas fa-users"></i> Membros (<%= @members.count %>)</h5>
+      </div>
+      <div class="card-body">
+        <% if @members.any? %>
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Perfil</th>
+                <th>Tarefas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @members.each do |member| %>
+                <tr>
+                  <td>
+                    <%= member.name %>
+                    <% if member == @team.leader %>
+                      <span class="badge bg-warning">Líder</span>
+                    <% end %>
+                  </td>
+                  <td><span class="badge bg-<%= role_color(member.role) %>"><%= member.role.capitalize %></span></td>
+                  <td><%= member.assigned_tasks.active.count %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <div class="alert alert-info">Nenhum membro neste time.</div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="fas fa-tasks"></i> Tarefas (<%= @tasks.count %>)</h5>
+      </div>
+      <div class="card-body">
+        <% if @tasks.any? %>
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Tarefa</th>
+                <th>Responsável</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @tasks.each do |task| %>
+                <tr class="<%= 'table-warning' if task.overdue? %>">
+                  <td><%= link_to task.title, task %></td>
+                  <td><%= task.assigned_to&.name || 'Não atribuída' %></td>
+                  <td><span class="badge bg-<%= task_status_color(task.status) %>"><%= task.status_label %></span></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <div class="alert alert-info">Nenhuma tarefa neste time.</div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if current_user.can_manage_team?(@team) %>
+<div class="modal fade" id="inviteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Convidar Membro</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <%= form_with(model: Invitation.new, url: team_invitations_path(@team), method: :post) do |f| %>
+        <div class="modal-body">
+          <div class="mb-3">
+            <%= f.label :email, 'E-mail do membro', class: 'form-label' %>
+            <%= f.email_field :email, class: 'form-control', required: true, placeholder: 'email@exemplo.com' %>
+          </div>
+          <div class="mb-3">
+            <%= f.label :role, 'Perfil', class: 'form-label' %>
+            <%= f.select :role, User.roles.keys.map { |r| [User.new(role: r).role.capitalize, r] }, {}, class: 'form-select' %>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <%= f.submit 'Enviar Convite', class: 'btn btn-primary' %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+<% end %>

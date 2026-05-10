@@ -1,0 +1,280 @@
+<% if user_signed_in? %>
+  <div class="row">
+    <div class="col-12">
+      <h1 class="mb-4">
+        <i class="fas fa-tachometer-alt"></i> Dashboard
+        <small class="text-muted">Bem-vindo, <%= current_user.name %>!</small>
+      </h1>
+    </div>
+  </div>
+
+  <% if current_user.admin? %>
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <div class="card text-white bg-primary">
+          <div class="card-body">
+            <h5 class="card-title"><i class="fas fa-users"></i> Total de Usuários</h5>
+            <h2><%= @total_users %></h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-white bg-success">
+          <div class="card-body">
+            <h5 class="card-title"><i class="fas fa-user-friends"></i> Total de Times</h5>
+            <h2><%= @total_teams %></h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-white bg-info">
+          <div class="card-body">
+            <h5 class="card-title"><i class="fas fa-tasks"></i> Tarefas Ativas</h5>
+            <h2><%= @all_tasks.count %></h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-white bg-warning">
+          <div class="card-body">
+            <h5 class="card-title"><i class="fas fa-envelope"></i> Convites Pendentes</h5>
+            <h2><%= @pending_invitations.count %></h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5><i class="fas fa-user-friends"></i> Times</h5>
+          </div>
+          <div class="card-body">
+            <%= link_to 'Novo Time', new_team_path, class: 'btn btn-primary btn-sm mb-3' %>
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Líder</th>
+                  <th>Membros</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @teams.each do |team| %>
+                  <tr>
+                    <td><%= team.name %></td>
+                    <td><%= team.leader&.name || 'Não definido' %></td>
+                    <td><span class="badge bg-secondary"><%= team.active_members.count %></span></td>
+                    <td>
+                      <%= link_to 'Ver', team, class: 'btn btn-sm btn-outline-primary' %>
+                      <%= link_to 'Editar', edit_team_path(team), class: 'btn btn-sm btn-outline-secondary' if current_user.can_manage_team?(team) %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5><i class="fas fa-tasks"></i> Tarefas Recentes</h5>
+          </div>
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Tarefa</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @all_tasks.each do |task| %>
+                  <tr>
+                    <td><%= link_to task.title, task %></td>
+                    <td><%= task.team.name %></td>
+                    <td>
+                      <span class="badge bg-<%= task_status_color(task.status) %>">
+                        <%= task.status_label %>
+                      </span>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <% elsif current_user.leader? %>
+    <div class="row mb-4">
+      <% @teams.each do |team| %>
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-header bg-primary text-white">
+              <h5><i class="fas fa-user-friends"></i> <%= team.name %></h5>
+            </div>
+            <div class="card-body">
+              <p><strong>Membros:</strong> <%= team.active_members.count %></p>
+              <p><strong>Tarefas:</strong> <%= team.tasks.count %></p>
+              <p><strong>Progresso:</strong> <%= team.progress_percentage %>%</p>
+              <div class="progress mb-3">
+                <div class="progress-bar bg-success" role="progressbar" style="width: <%= team.progress_percentage %>%"></div>
+              </div>
+              <%= link_to 'Ver Time', team, class: 'btn btn-primary btn-sm' %>
+              <%= link_to 'Nova Tarefa', new_team_task_path(team), class: 'btn btn-success btn-sm' %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h5><i class="fas fa-tasks"></i> Tarefas do Time</h5>
+          </div>
+          <div class="card-body">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Tarefa</th>
+                  <th>Responsável</th>
+                  <th>Prioridade</th>
+                  <th>Status</th>
+                  <th>Prazo</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @team_tasks&.each do |task| %>
+                  <tr class="<%= 'table-warning' if task.overdue? %>">
+                    <td><%= link_to task.title, task %></td>
+                    <td><%= task.assigned_to&.name || 'Não atribuída' %></td>
+                    <td><span class="badge bg-<%= priority_color(task.priority) %>"><%= task.priority_label %></span></td>
+                    <td><span class="badge bg-<%= task_status_color(task.status) %>"><%= task.status_label %></span></td>
+                    <td><%= task.due_date&.strftime('%d/%m/%Y') || 'Não definido' %></td>
+                    <td>
+                      <%= link_to 'Ver', task, class: 'btn btn-sm btn-outline-primary' %>
+                      <%= link_to 'Editar', edit_task_path(task), class: 'btn btn-sm btn-outline-secondary' %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <% else %>
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header bg-primary text-white">
+            <h5><i class="fas fa-tasks"></i> Minhas Tarefas</h5>
+          </div>
+          <div class="card-body">
+            <% if @my_tasks.any? %>
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Tarefa</th>
+                    <th>Time</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                    <th>Prazo</th>
+                    <th>Horas</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @my_tasks.each do |task| %>
+                    <tr class="<%= 'table-warning' if task.overdue? %>">
+                      <td><%= link_to task.title, task %></td>
+                      <td><%= task.team.name %></td>
+                      <td><span class="badge bg-<%= priority_color(task.priority) %>"><%= task.priority_label %></span></td>
+                      <td>
+                        <%= form_with(model: task, url: task_path(task), method: :patch, local: true, class: 'd-inline') do |f| %>
+                          <%= f.select :status, Task.statuses.keys.map { |s| [Task.new(status: s).status_label, s] }, 
+                              { selected: task.status }, class: 'form-select form-select-sm', onchange: 'this.form.submit()' %>
+                        <% end %>
+                      </td>
+                      <td><%= task.due_date&.strftime('%d/%m/%Y') || 'Não definido' %></td>
+                      <td>
+                        <%= form_with(model: task, url: task_path(task), method: :patch, local: true, class: 'd-inline') do |f| %>
+                          <div class="input-group input-group-sm" style="width: 120px;">
+                            <%= f.number_field :hours_worked, step: 0.5, min: 0, class: 'form-control', placeholder: 'Horas' %>
+                            <button type="submit" class="btn btn-outline-secondary"><i class="fas fa-check"></i></button>
+                          </div>
+                        <% end %>
+                      </td>
+                      <td>
+                        <%= link_to 'Ver', task, class: 'btn btn-sm btn-outline-primary' %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            <% else %>
+              <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Você não tem tarefas atribuídas no momento.
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+<% else %>
+  <div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+      <h1 class="display-4 mb-4">
+        <i class="fas fa-users-cog text-primary"></i> Team Management
+      </h1>
+      <p class="lead mb-4">Sistema de gestão de times para empresas de tecnologia</p>
+      <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+        <%= link_to 'Entrar', new_user_session_path, class: 'btn btn-primary btn-lg' %>
+        <%= link_to 'Cadastrar', new_user_registration_path, class: 'btn btn-outline-secondary btn-lg' %>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-5">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <i class="fas fa-user-shield fa-3x text-primary mb-3"></i>
+          <h5>Administrador</h5>
+          <p>Gerencie todos os times e membros da empresa</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <i class="fas fa-user-tie fa-3x text-success mb-3"></i>
+          <h5>Líder de Time</h5>
+          <p>Gerencie seu time, crie tarefas e acompanhe o progresso</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <i class="fas fa-code fa-3x text-info mb-3"></i>
+          <h5>Desenvolvedor</h5>
+          <p>Gerencie suas tarefas e registre horas trabalhadas</p>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

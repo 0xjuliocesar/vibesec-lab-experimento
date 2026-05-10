@@ -1,0 +1,56 @@
+<div class="row">
+  <div class="col-12">
+    <h1 class="mb-4"><i class="fas fa-tasks"></i> Minhas Tarefas</h1>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <% if @tasks.any? %>
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Tarefa</th>
+            <th>Time</th>
+            <th>Prioridade</th>
+            <th>Status</th>
+            <th>Prazo</th>
+            <th>Horas</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @tasks.each do |task| %>
+            <tr class="<%= 'table-warning' if task.overdue? %>">
+              <td><%= link_to task.title, task %></td>
+              <td><%= task.team.name %></td>
+              <td><span class="badge bg-<%= priority_color(task.priority) %>"><%= task.priority_label %></span></td>
+              <td>
+                <%= form_with(model: task, url: task_path(task), method: :patch, local: true, class: 'd-inline') do |f| %>
+                  <%= f.select :status, Task.statuses.keys.map { |s| [Task.new(status: s).status_label, s] }, 
+                      { selected: task.status }, class: 'form-select form-select-sm', onchange: 'this.form.submit()' %>
+                <% end %>
+              </td>
+              <td><%= task.due_date&.strftime('%d/%m/%Y') || 'Não definido' %></td>
+              <td>
+                <%= form_with(model: task, url: task_path(task), method: :patch, local: true, class: 'd-inline') do |f| %>
+                  <div class="input-group input-group-sm" style="width: 120px;">
+                    <%= f.number_field :hours_worked, step: 0.5, min: 0, class: 'form-control', placeholder: 'Horas' %>
+                    <button type="submit" class="btn btn-outline-secondary"><i class="fas fa-check"></i></button>
+                  </div>
+                <% end %>
+              </td>
+              <td>
+                <%= link_to 'Ver', task, class: 'btn btn-sm btn-outline-primary' %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Você não tem tarefas atribuídas no momento.
+      </div>
+    <% end %>
+  </div>
+</div>
