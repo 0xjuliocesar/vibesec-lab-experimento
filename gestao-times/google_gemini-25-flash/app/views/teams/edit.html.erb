@@ -1,0 +1,6 @@
+<h1>Editando Time: <%= @team.name %></h1>
+
+<%= render 'form', team: @team, company: @company %>
+
+<%= link_to 'Ver Time', team_path(@team), class: 'btn btn-info mt-3 me-2' %>
+<%= link_to 'Voltar para Empresa', company_path(@company), class: 'btn btn-secondary mt-3' %>

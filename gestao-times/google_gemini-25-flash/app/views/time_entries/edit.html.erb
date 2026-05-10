@@ -1,0 +1,38 @@
+<h1>Editando Registro de Horas para a Tarefa: <%= @task.title %></h1>
+
+<div class="card p-4">
+  <%= form_with(model: [@task, @time_entry]) do |form| %>
+    <% if @time_entry.errors.any? %>
+      <div class="alert alert-danger">
+        <h2><%= pluralize(@time_entry.errors.count, "erro") %> impediu que este registro de horas fosse salvo:</h2>
+
+        <ul>
+          <% @time_entry.errors.each do |error| %>
+            <li><%= error.full_message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="mb-3">
+      <%= form.label :hours, 'Horas Trabalhadas', class: 'form-label' %>
+      <%= form.number_field :hours, step: 0.5, min: 0.5, class: 'form-control', required: true %>
+    </div>
+
+    <div class="mb-3">
+      <%= form.label :date, 'Data', class: 'form-label' %>
+      <%= form.date_field :date, class: 'form-control', required: true %>
+    </div>
+
+    <div class="mb-3">
+      <%= form.label :description, 'Descrição do Trabalho', class: 'form-label' %>
+      <%= form.text_area :description, class: 'form-control', rows: 3 %>
+    </div>
+
+    <div class="actions">
+      <%= form.submit 'Atualizar Registro', class: 'btn btn-primary' %>
+    </div>
+  <% end %>
+</div>
+
+<%= link_to 'Voltar para Meu Perfil', user_path(current_user), class: 'btn btn-secondary mt-3' %>

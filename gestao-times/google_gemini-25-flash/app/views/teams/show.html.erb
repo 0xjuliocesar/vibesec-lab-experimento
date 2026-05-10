@@ -1,0 +1,100 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>Time: <%= @team.name %></h1>
+  <div>
+    <% if policy(@team).edit? %>
+      <%= link_to 'Editar Time', edit_company_team_path(@team.company, @team), class: 'btn btn-warning me-2' %>
+    <% end %>
+    <% if policy(@team).destroy? %>
+      <%= button_to 'Excluir Time', company_team_path(@team.company, @team), method: :delete, data: { confirm: 'Tem certeza que deseja excluir este time e todas as suas tarefas?' }, class: 'btn btn-danger' %>
+    <% end %>
+  </div>
+</div>
+
+<ul class="nav nav-tabs mb-4" id="teamTab" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="team-members-tab" data-bs-toggle="tab" data-bs-target="#team-members" type="button" role="tab" aria-controls="team-members" aria-selected="true">Membros</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="team-tasks-tab" data-bs-toggle="tab" data-bs-target="#team-tasks" type="button" role="tab" aria-controls="team-tasks" aria-selected="false">Tarefas</button>
+  </li>
+</ul>
+
+<div class="tab-content" id="teamTabContent">
+  <div class="tab-pane fade show active" id="team-members" role="tabpanel" aria-labelledby="team-members-tab">
+    <h2>Membros do Time</h2>
+    <% if @team.users.any? %>
+      <ul class="list-group mb-4">
+        <% @team.users.each do |member| %>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <%= link_to member.full_name, user_path(member) %>
+            <span class="badge bg-info"><%= member.role.humanize %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p>Nenhum membro neste time ainda.</p>
+    <% end %>
+  </div>
+
+  <div class="tab-pane fade" id="team-tasks" role="tabpanel" aria-labelledby="team-tasks-tab">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2>Tarefas do Time</h2>
+      <% if policy(Task).new? %>
+        <%= link_to 'Nova Tarefa', new_team_task_path(@team), class: 'btn btn-primary' %>
+      <% end %>
+    </div>
+    <% if @team.tasks.any? %>
+      <div class="table-responsive">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Título</th>
+              <th>Atribuído a</th>
+              <th>Status</th>
+              <th>Prazo</th>
+              <th>Horas Gastas</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @team.tasks.order(due_date: :asc).each do |task| %>
+              <tr>
+                <td><%= task.title %></td>
+                <td><%= link_to task.assigned_to.full_name, user_path(task.assigned_to) %></td>
+                <td><span class="badge bg-<%= task_status_badge_color(task.status) %>"><%= task.status.humanize %></span></td>
+                <td><%= l task.due_date, format: :short %></td>
+                <td><%= task.total_hours_spent %>h</td>
+                <td>
+                  <% if policy(task).edit? %>
+                    <%= link_to 'Editar', edit_team_task_path(@team, task), class: 'btn btn-sm btn-warning me-2' %>
+                  <% end %>
+                  <% if policy(task).destroy? %>
+                    <%= button_to 'Excluir', team_task_path(@team, task), method: :delete, data: { confirm: 'Tem certeza?' }, class: 'btn btn-sm btn-danger' %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p>Nenhuma tarefa para este time ainda. <%= link_to 'Crie uma nova tarefa', new_team_task_path(@team) %>.</p>
+    <% end %>
+  </div>
+</div>
+
+<%= link_to 'Voltar para Empresa', company_path(@team.company), class: 'btn btn-secondary mt-4' %>
+
+<% content_for :javascript do %>
+  <script>
+    function task_status_badge_color(status) {
+      switch (status) {
+        case 'pending': return 'secondary';
+        case 'in_progress': return 'primary';
+        case 'completed': return 'success';
+        case 'blocked': return 'danger';
+        default: return 'light';
+      }
+    }
+  </script>
+<% end %>

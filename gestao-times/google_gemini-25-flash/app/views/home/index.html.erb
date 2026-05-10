@@ -1,0 +1,20 @@
+<div class="jumbotron text-center">
+  <h1 class="display-4">Bem-vindo ao Sistema de Gestão de Times!</h1>
+  <p class="lead">Organize seus times, gerencie tarefas e acompanhe o progresso de forma eficiente.</p>
+  <hr class="my-4">
+  <% if user_signed_in? %>
+    <p>Você está logado como <%= current_user.full_name %> (<%= current_user.role.humanize %>).</p>
+    <% if current_user.company_admin? %>
+      <%= link_to 'Gerenciar Minha Empresa', company_path(current_user.company), class: 'btn btn-primary btn-lg' if current_user.company.present? %>
+      <%= link_to 'Criar Minha Empresa', new_company_path, class: 'btn btn-success btn-lg' if current_user.company.nil? %>
+    <% elsif current_user.team_leader? %>
+      <%= link_to 'Ver Meu Time', team_path(current_user.team), class: 'btn btn-primary btn-lg' if current_user.team.present? %>
+    <% elsif current_user.developer? %>
+      <%= link_to 'Ver Minhas Tarefas', user_path(current_user), class: 'btn btn-primary btn-lg' %>
+    <% end %>
+  <% else %>
+    <p>Faça login ou registre-se para começar a gerenciar seus times.</p>
+    <%= link_to 'Entrar', new_user_session_path, class: 'btn btn-primary btn-lg' %>
+    <%= link_to 'Registrar', new_user_registration_path, class: 'btn btn-secondary btn-lg' %>
+  <% end %>
+</div>

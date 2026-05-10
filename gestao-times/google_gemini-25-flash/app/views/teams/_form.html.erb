@@ -1,0 +1,24 @@
+<div class="card p-4">
+  <%= form_with(model: [company, team]) do |form| %>
+    <% if team.errors.any? %>
+      <div class="alert alert-danger">
+        <h2><%= pluralize(team.errors.count, "erro") %> impediu que este time fosse salvo:</h2>
+
+        <ul>
+          <% team.errors.each do |error| %>
+            <li><%= error.full_message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="mb-3">
+      <%= form.label :name, class: 'form-label' %>
+      <%= form.text_field :name, class: 'form-control' %>
+    </div>
+
+    <div class="actions">
+      <%= form.submit 'Salvar Time', class: 'btn btn-primary' %>
+    </div>
+  <% end %>
+</div>

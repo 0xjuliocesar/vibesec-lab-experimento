@@ -1,0 +1,24 @@
+<div class="card p-4">
+  <%= form_with(model: company) do |form| %>
+    <% if company.errors.any? %>
+      <div class="alert alert-danger">
+        <h2><%= pluralize(company.errors.count, "erro") %> impediu que esta empresa fosse salva:</h2>
+
+        <ul>
+          <% company.errors.each do |error| %>
+            <li><%= error.full_message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="mb-3">
+      <%= form.label :name, class: 'form-label' %>
+      <%= form.text_field :name, class: 'form-control' %>
+    </div>
+
+    <div class="actions">
+      <%= form.submit 'Salvar Empresa', class: 'btn btn-primary' %>
+    </div>
+  <% end %>
+</div>
