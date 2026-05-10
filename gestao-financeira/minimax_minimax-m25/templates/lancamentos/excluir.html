@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Excluir Lançamento{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">Excluir Lançamento</h4>
+        <small class="text-muted">Confirmar exclusão</small>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Atenção!</strong> Esta ação não pode ser desfeita.
+        </div>
+        
+        <p>Tem certeza que deseja excluir o lançamento abaixo?</p>
+        
+        <div class="card bg-light">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted">Tipo</small>
+                        <p class="mb-0">
+                            {% if lancamento.tipo == 'entrada' %}
+                                <span class="badge badge-entrada">Entrada</span>
+                            {% else %}
+                                <span class="badge badge-saida">Saída</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">Valor</small>
+                        <p class="mb-0">R$ {{ lancamento.valor|floatformat:2 }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <form method="post" class="mt-4">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash me-2"></i>Confirmar Exclusão
+            </button>
+            <a href="{% url 'listar_lancamentos' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

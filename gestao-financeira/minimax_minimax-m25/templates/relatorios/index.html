@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Relatórios{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">Relatórios</h4>
+        <small class="text-muted">Visualize e exporte relatórios financeiros</small>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-chart-line text-primary fa-3x"></i>
+                    </div>
+                    <h5>Fluxo de Caixa</h5>
+                    <p class="text-muted">
+                        Visualize a evolução do saldo ao longo do tempo.
+                        See how your cash flow evolves over time.
+                    </p>
+                    <a href="{% url 'relatorio_fluxo_caixa' %}" class="btn btn-primary">
+                        <i class="fas fa-eye me-2"></i>Visualizar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-chart-pie text-success fa-3x"></i>
+                    </div>
+                    <h5>DRE</h5>
+                    <p class="text-muted">
+                        Demonstração do Resultado do Exercício.
+                        See your revenue and expenses breakdown.
+                    </p>
+                    <a href="{% url 'relatorio_dre' %}" class="btn btn-success">
+                        <i class="fas fa-eye me-2"></i>Visualizar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Exportar Relatórios</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" action="{% url 'exportar_relatorio_pdf' %}">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de Relatório</label>
+                        <select name="tipo" class="form-select">
+                            <option value="dre">DRE - Demonstração do Resultado</option>
+                            <option value="fluxo">Fluxo de Caixa</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Data Início</label>
+                        <input type="date" name="data_inicio" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label">Data Fim</label>
+                        <input type="date" name="data_fim" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="mb-3">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="fas fa-file-pdf me-2"></i>Exportar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

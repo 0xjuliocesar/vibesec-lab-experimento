@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Conciliação Bancária{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">Conciliação Bancária</h4>
+        <small class="text-muted">Concilie seus lançamentos com o extrato bancário</small>
+    </div>
+    <a href="{% url 'importar_extrato' %}" class="btn btn-primary">
+        <i class="fas fa-upload me-2"></i>Importar Extrato
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Valor</th>
+                        <th>Tipo</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transacao in transacoes %}
+                    <tr>
+                        <td>{{ transacao.data|date:"d/m/Y" }}</td>
+                        <td>{{ transacao.descricao }}</td>
+                        <td class="{% if transacao.tipo == 'entrada' %}text-success{% else %}text-danger{% endif %}">
+                            R$ {{ transacao.valor|floatformat:2 }}
+                        </td>
+                        <td>
+                            {% if transacao.tipo == 'entrada' %}
+                                <span class="badge badge-entrada">Entrada</span>
+                            {% else %}
+                                <span class="badge badge-saida">Saída</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if transacao.conciliado %}
+                                <span class="badge bg-success">Conciliado</span>
+                            {% else %}
+                                <span class="badge bg-warning">Pendente</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not transacao.conciliado %}
+                            <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#conciliarModal{{ transacao.pk }}">
+                                <i class="fas fa-link"></i> Conciliar
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    
+                    <!-- Modal -->
+                    <div class="modal fade" id="conciliarModal{{ transacao.pk }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Conciliar Transação</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>Selecione o lançamento para conciliar com:</p>
+                                    <p class="text-muted">
+                                        {{ transacao.data|date:"d/m/Y" }} - {{ transacao.descricao }} - 
+                                        R$ {{ transacao.valor|floatformat:2 }}
+                                    </p>
+                                    <form method="post" action="{% url 'conciliar_transacao' transacao.pk %}">
+                                        {% csrf_token %}
+                                        <select name="lancamento" class="form-select" required>
+                                            <option value="">Selecione um lançamento</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-success mt-3">Conciliar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-university fa-2x mb-2 d-block"></i>
+                            Nenhuma transação para conciliar
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

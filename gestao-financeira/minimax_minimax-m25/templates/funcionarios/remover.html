@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Remover Funcionário{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">Remover Funcionário</h4>
+        <small class="text-muted">Confirmar remoção</small>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Atenção!</strong> O funcionário será removido da equipe, mas seus lançamentos permanecerão no sistema.
+        </div>
+        
+        <p>Tem certeza que deseja remover <strong>{{ funcionario.nome }}</strong>?</p>
+        
+        <div class="card bg-light">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <small class="text-muted">Nome</small>
+                        <p class="mb-0">{{ funcionario.nome }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">E-mail</small>
+                        <p class="mb-0">{{ funcionario.email }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Tipo</small>
+                        <p class="mb-0">{{ funcionario.get_tipo_usuario_display }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <form method="post" class="mt-4">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-user-minus me-2"></i>Confirmar Remoção
+            </button>
+            <a href="{% url 'listar_funcionarios' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

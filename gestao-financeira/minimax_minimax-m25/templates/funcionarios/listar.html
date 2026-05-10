@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Funcionários{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">Funcionários</h4>
+        <small class="text-muted">Gerencie a equipe da empresa</small>
+    </div>
+    <a href="{% url 'convidar_funcionario' %}" class="btn btn-primary">
+        <i class="fas fa-user-plus me-2"></i>Convidar Funcionário
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Equipe</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>E-mail</th>
+                                <th>Tipo</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for func in funcionarios %}
+                            <tr>
+                                <td>{{ func.nome }}</td>
+                                <td>{{ func.email }}</td>
+                                <td>
+                                    {% if func.tipo_usuario == 'contador' %}
+                                        <span class="badge bg-info">Contador</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Operador</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if func.is_active %}
+                                        <span class="badge bg-success">Ativo</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Inativo</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'remover_funcionario' func.pk %}" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    <i class="fas fa-users fa-2x mb-2 d-block"></i>
+                                    Nenhum funcionário cadastrado
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Convites Pendentes</h5>
+            </div>
+            <div class="card-body">
+                {% for convite in convites_pendentes %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <p class="mb-0">{{ convite.email }}</p>
+                        <small class="text-muted">
+                            {{ convite.get_tipo_usuario_display }} - 
+                            Expira: {{ convite.expires_at|date:"d/m/Y" }}
+                        </small>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center mb-0">Nenhum convite pendente</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Fluxo de Caixa - {{ empresa.nome_empresa }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { color: #2563eb; margin-bottom: 5px; }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #2563eb; padding-bottom: 20px; }
+        .period { color: #64748b; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { padding: 8px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: #f8fafc; }
+        .positive { color: #10b981; }
+        .negative { color: #ef4444; }
+        .footer { margin-top: 30px; text-align: center; color: #64748b; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ empresa.nome_empresa }}</h1>
+        <h2>Fluxo de Caixa</h2>
+        <p class="period">Período: {{ data_inicio }} a {{ data_fim }}</p>
+    </div>
+    
+    <h3>Entradas</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Categoria</th>
+                <th>Descrição</th>
+                <th style="text-align: right;">Valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entrada in entradas %}
+            <tr>
+                <td>{{ entrada.data|date:"d/m/Y" }}</td>
+                <td>{{ entrada.categoria.nome }}</td>
+                <td>{{ entrada.descricao }}</td>
+                <td style="text-align: right;" class="positive">R$ {{ entrada.valor|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <h3>Saídas</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Categoria</th>
+                <th>Descrição</th>
+                <th style="text-align: right;">Valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for saida in saidas %}
+            <tr>
+                <td>{{ saida.data|date:"d/m/Y" }}</td>
+                <td>{{ saida.categoria.nome }}</td>
+                <td>{{ saida.descricao }}</td>
+                <td style="text-align: right;" class="negative">R$ {{ saida.valor|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="footer">
+        <p>Relatório gerado em {{ data_inicio }}</p>
+    </div>
+</body>
+</html>

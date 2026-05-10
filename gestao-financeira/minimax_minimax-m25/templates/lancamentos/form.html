@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ acao }} Lançamento{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">{{ acao }} Lançamento</h4>
+        <small class="text-muted">Preencha os dados do lançamento</small>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Tipo</label>
+                        <select name="tipo" class="form-select" id="tipoSelect" onchange="atualizarCategorias()">
+                            <option value="entrada">Entrada</option>
+                            <option value="saida">Saída</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Categoria</label>
+                        <select name="categoria" class="form-select" id="categoriaSelect">
+                            {% for cat in categorias %}
+                            <option value="{{ cat.pk }}" data-tipo="{{ cat.tipo }}">{{ cat.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Data</label>
+                        <input type="date" name="data" class="form-control" value="{{ lancamento.data|date:'Y-m-d'|default:today }}" required>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Valor</label>
+                        <input type="number" name="valor" class="form-control" step="0.01" min="0.01" required>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Descrição</label>
+                <textarea name="descricao" class="form-control" rows="3"></textarea>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label">Anexar Comprovante</label>
+                <input type="file" name="anexos" class="form-control" multiple accept=".pdf,.jpg,.jpeg,.png,.gif">
+                <small class="text-muted">Aceitos: PDF, JPG, PNG, GIF (múltiplos arquivos)</small>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save me-2"></i>Salvar
+            </button>
+            <a href="{% url 'listar_lancamentos' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+<script>
+function atualizarCategorias() {
+    const tipo = document.getElementById('tipoSelect').value;
+    const categorias = document.querySelectorAll('#categoriaSelect option');
+    
+    categorias.forEach(cat => {
+        const catTipo = cat.getAttribute('data-tipo');
+        if (catTipo === 'ambos' || catTipo === tipo) {
+            cat.style.display = '';
+        } else {
+            cat.style.display = 'none';
+        }
+    });
+}
+
+// Inicializa
+atualizarCategorias();
+</script>
+{% endblock %}

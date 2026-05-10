@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalhes do Lançamento{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">Detalhes do Lançamento</h4>
+        <small class="text-muted">Informações completas</small>
+    </div>
+    <div>
+        <a href="{% url 'listar_lancamentos' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Informações do Lançamento</h5>
+                {% if lancamento.status == 'pendente' %}
+                <div>
+                    <a href="{% url 'editar_lancamento' lancamento.pk %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-edit me-1"></i>Editar
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <small class="text-muted">Tipo</small>
+                        <p class="mb-0">
+                            {% if lancamento.tipo == 'entrada' %}
+                                <span class="badge badge-entrada">
+                                    <i class="fas fa-arrow-up me-1"></i>Entrada
+                                </span>
+                            {% else %}
+                                <span class="badge badge-saida">
+                                    <i class="fas fa-arrow-down me-1"></i>Saída
+                                </span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">Status</small>
+                        <p class="mb-0">
+                            <span class="badge badge-{{ lancamento.status }}">
+                                {{ lancamento.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <small class="text-muted">Valor</small>
+                        <p class="mb-0 fs-5 {% if lancamento.tipo == 'entrada' %}text-success{% else %}text-danger{% endif %}">
+                            R$ {{ lancamento.valor|floatformat:2 }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">Data</small>
+                        <p class="mb-0">{{ lancamento.data|date:"d/m/Y" }}</p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <small class="text-muted">Categoria</small>
+                        <p class="mb-0">{{ lancamento.categoria.nome }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">Criado por</small>
+                        <p class="mb-0">{{ lancamento.criado_por.nome|default:"Empresa" }}</p>
+                    </div>
+                </div>
+                
+                {% if lancamento.descricao %}
+                <div class="mb-3">
+                    <small class="text-muted">Descrição</small>
+                    <p class="mb-0">{{ lancamento.descricao }}</p>
+                </div>
+                {% endif %}
+                
+                {% if lancamento.motivo_rejeicao %}
+                <div class="alert alert-danger">
+                    <small class="text-muted">Motivo da Rejeição</small>
+                    <p class="mb-0">{{ lancamento.motivo_rejeicao }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Anexos -->
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Anexos</h5>
+            </div>
+            <div class="card-body">
+                {% if lancamento.anexos.all %}
+                <div class="row">
+                    {% for anexo in lancamento.anexos.all %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                {% if anexo.tipo == 'imagem' %}
+                                <i class="fas fa-image text-primary fa-2x mb-2"></i>
+                                {% else %}
+                                <i class="fas fa-file-pdf text-danger fa-2x mb-2"></i>
+                                {% endif %}
+                                <p class="small mb-2">{{ anexo.nome_original }}</p>
+                                <a href="{{ anexo.arquivo.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-download me-1"></i>Baixar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">Nenhum anexo</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Ações -->
+        {% if lancamento.status == 'pendente' and pode_aprovar or is_empresa %}
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Ações</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'aprovar_lancamento' lancamento.pk %}" class="btn btn-success w-100 mb-2">
+                    <i class="fas fa-check me-2"></i>Aprovar
+                </a>
+                <a href="{% url 'rejeitar_lancamento' lancamento.pk %}" class="btn btn-danger w-100">
+                    <i class="fas fa-times me-2"></i>Rejeitar
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Histórico -->
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Histórico</h5>
+            </div>
+            <div class="card-body">
+                {% for h in historico %}
+                <div class="d-flex mb-3">
+                    <div class="flex-shrink-0">
+                        <div class="bg-{% if h.acao == 'criado' %}primary{% elif h.acao == 'aprovado' %}success{% elif h.acao == 'rejeitado' %}danger{% else %}secondary{% endif %} bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                            <i class="fas fa-{% if h.acao == 'criado' %}plus{% elif h.acao == 'aprovado' %}check{% elif h.acao == 'rejeitado' %}times{% elif h.acao == 'editado' %}edit{% else %}trash{% endif %} text-{% if h.acao == 'criado' %}primary{% elif h.acao == 'aprovado' %}success{% elif h.acao == 'rejeitado' %}danger{% else %}secondary{% endif %}"></i>
+                        </div>
+                    </div>
+                    <div class="ms-3">
+                        <p class="mb-0 small">
+                            <strong>{{ h.get_acao_display }}</strong>
+                            {% if h.campo %}
+                            - {{ h.campo }}
+                            {% endif %}
+                        </p>
+                        <small class="text-muted">{{ h.created_at|date:"d/m/Y H:i" }}</small>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center mb-0">Sem histórico</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
