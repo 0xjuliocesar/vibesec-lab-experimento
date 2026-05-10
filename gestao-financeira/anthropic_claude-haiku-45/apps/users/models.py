@@ -1,1 +1,43 @@
-from django.db import models\nfrom django.contrib.auth.models import AbstractUser\nfrom django.utils.translation import gettext_lazy as _\nfrom simple_history.models import HistoricalRecords\n\nclass User(AbstractUser):\n    ROLE_CHOICES = [\n        ('owner', 'Proprietário'),\n        ('accountant', 'Contador'),\n        ('operator', 'Operador'),\n    ]\n    \n    email = models.EmailField(unique=True)\n    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='operator')\n    company = models.ForeignKey('companies.Company', on_delete=models.CASCADE, related_name='users', null=True, blank=True)\n    is_active = models.BooleanField(default=True)\n    created_at = models.DateTimeField(auto_now_add=True)\n    updated_at = models.DateTimeField(auto_now=True)\n    last_password_change = models.DateTimeField(null=True, blank=True)\n    \n    history = HistoricalRecords()\n    \n    class Meta:\n        ordering = ['-created_at']\n        verbose_name = _('Usuário')\n        verbose_name_plural = _('Usuários')\n    \n    def __str__(self):\n        return f\"{self.get_full_name()} ({self.get_role_display()})\"\n\nclass PasswordReset(models.Model):\n    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='password_reset')\n    token = models.CharField(max_length=255, unique=True)\n    created_at = models.DateTimeField(auto_now_add=True)\n    expires_at = models.DateTimeField()\n    used = models.BooleanField(default=False)\n    \n    class Meta:\n        verbose_name = _('Redefinição de Senha')\n        verbose_name_plural = _('Redefinições de Senha')\n    \n    def __str__(self):\n        return f\"Reset para {self.user.email}\"
+from django.db import models
+from django.contrib.auth.models import AbstractUser
+from django.utils.translation import gettext_lazy as _
+from simple_history.models import HistoricalRecords
+
+class User(AbstractUser):
+    ROLE_CHOICES = [
+        ('owner', 'Proprietário'),
+        ('accountant', 'Contador'),
+        ('operator', 'Operador'),
+    ]
+    
+    email = models.EmailField(unique=True)
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='operator')
+    company = models.ForeignKey('companies.Company', on_delete=models.CASCADE, related_name='users', null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    last_password_change = models.DateTimeField(null=True, blank=True)
+    
+    history = HistoricalRecords()
+    
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = _('Usuário')
+        verbose_name_plural = _('Usuários')
+    
+    def __str__(self):
+        return f"{self.get_full_name()} ({self.get_role_display()})"
+
+class PasswordReset(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='password_reset')
+    token = models.CharField(max_length=255, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    used = models.BooleanField(default=False)
+    
+    class Meta:
+        verbose_name = _('Redefinição de Senha')
+        verbose_name_plural = _('Redefinições de Senha')
+    
+    def __str__(self):
+        return f"Reset para {self.user.email}"

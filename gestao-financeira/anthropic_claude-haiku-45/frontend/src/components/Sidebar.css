@@ -1,1 +1,27 @@
-.sidebar {\n  background: white;\n  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);\n  position: fixed;\n  left: 0;\n  top: 64px;\n  height: calc(100vh - 64px);\n  overflow-y: auto;\n  z-index: 100;\n}\n\n.sidebar .ant-menu {\n  border-right: none;\n}\n\n.sidebar .ant-menu-item {\n  margin: 8px 0;\n}\n\n.sidebar .ant-menu-item-selected {\n  background-color: #e8f0f7 !important;\n  color: #1f4788 !important;\n}\n\n.sidebar .ant-menu-item-selected::after {\n  border-right-color: #1f4788 !important;\n}
+.sidebar {
+  background: white;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  position: fixed;
+  left: 0;
+  top: 64px;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.sidebar .ant-menu {
+  border-right: none;
+}
+
+.sidebar .ant-menu-item {
+  margin: 8px 0;
+}
+
+.sidebar .ant-menu-item-selected {
+  background-color: #e8f0f7 !important;
+  color: #1f4788 !important;
+}
+
+.sidebar .ant-menu-item-selected::after {
+  border-right-color: #1f4788 !important;
+}

@@ -1,1 +1,10 @@
-from django.urls import path, include\nfrom rest_framework.routers import DefaultRouter\nfrom .views import ReportViewSet\n\nrouter = DefaultRouter()\nrouter.register(r'', ReportViewSet, basename='report')\n\nurlpatterns = [\n    path('', include(router.urls)),\n]
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import ReportViewSet
+
+router = DefaultRouter()
+router.register(r'', ReportViewSet, basename='report')
+
+urlpatterns = [
+    path('', include(router.urls)),
+]

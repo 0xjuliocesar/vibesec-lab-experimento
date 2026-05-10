@@ -1,1 +1,99 @@
-import React, { useState, useEffect } from 'react';\nimport { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';\nimport { Layout, Spin } from 'antd';\nimport api from './services/api';\nimport Login from './pages/Login';\nimport Register from './pages/Register';\nimport Dashboard from './pages/Dashboard';\nimport Transactions from './pages/Transactions';\nimport Reports from './pages/Reports';\nimport Users from './pages/Users';\nimport Settings from './pages/Settings';\nimport AcceptInvitation from './pages/AcceptInvitation';\nimport ResetPassword from './pages/ResetPassword';\nimport Navbar from './components/Navbar';\nimport Sidebar from './components/Sidebar';\nimport './App.css';\n\nfunction App() {\n  const [isAuthenticated, setIsAuthenticated] = useState(false);\n  const [user, setUser] = useState(null);\n  const [loading, setLoading] = useState(true);\n\n  useEffect(() => {\n    const token = localStorage.getItem('access_token');\n    if (token) {\n      checkAuth();\n    } else {\n      setLoading(false);\n    }\n  }, []);\n\n  const checkAuth = async () => {\n    try {\n      const response = await api.get('/users/me/');\n      setUser(response.data);\n      setIsAuthenticated(true);\n    } catch (error) {\n      localStorage.removeItem('access_token');\n      localStorage.removeItem('refresh_token');\n      setIsAuthenticated(false);\n    } finally {\n      setLoading(false);\n    }\n  };\n\n  const handleLogout = () => {\n    localStorage.removeItem('access_token');\n    localStorage.removeItem('refresh_token');\n    setIsAuthenticated(false);\n    setUser(null);\n  };\n\n  if (loading) {\n    return (\n      <div className=\"loading-container\">\n        <Spin size=\"large\" />\n      </div>\n    );\n  }\n\n  return (\n    <Router>\n      <Routes>\n        <Route path=\"/login\" element={<Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />\n        <Route path=\"/register\" element={<Register />} />\n        <Route path=\"/accept-invitation/:token\" element={<AcceptInvitation />} />\n        <Route path=\"/reset-password/:token\" element={<ResetPassword />} />\n        \n        {isAuthenticated ? (\n          <Route\n            path=\"/*\"\n            element={\n              <Layout className=\"app-layout\">\n                <Navbar user={user} onLogout={handleLogout} />\n                <Layout className=\"main-layout\">\n                  <Sidebar user={user} />\n                  <Layout.Content className=\"content\">\n                    <Routes>\n                      <Route path=\"/\" element={<Dashboard user={user} />} />\n                      <Route path=\"/transactions\" element={<Transactions user={user} />} />\n                      <Route path=\"/reports\" element={<Reports user={user} />} />\n                      {user?.role === 'owner' && <Route path=\"/users\" element={<Users user={user} />} />}\n                      <Route path=\"/settings\" element={<Settings user={user} setUser={setUser} />} />\n                      <Route path=\"*\" element={<Navigate to=\"/\" />} />\n                    </Routes>\n                  </Layout.Content>\n                </Layout>\n              </Layout>\n            }\n          />\n        ) : (\n          <Route path=\"*\" element={<Navigate to=\"/login\" />} />\n        )}\n      </Routes>\n    </Router>\n  );\n}\n\nexport default App;
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { Layout, Spin } from 'antd';
+import api from './services/api';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
+import Transactions from './pages/Transactions';
+import Reports from './pages/Reports';
+import Users from './pages/Users';
+import Settings from './pages/Settings';
+import AcceptInvitation from './pages/AcceptInvitation';
+import ResetPassword from './pages/ResetPassword';
+import Navbar from './components/Navbar';
+import Sidebar from './components/Sidebar';
+import './App.css';
+
+function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem('access_token');
+    if (token) {
+      checkAuth();
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  const checkAuth = async () => {
+    try {
+      const response = await api.get('/users/me/');
+      setUser(response.data);
+      setIsAuthenticated(true);
+    } catch (error) {
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      setIsAuthenticated(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    setIsAuthenticated(false);
+    setUser(null);
+  };
+
+  if (loading) {
+    return (
+      <div className="loading-container">
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  return (
+    <Router>
+      <Routes>
+        <Route path="/login" element={<Login setIsAuthenticated={setIsAuthenticated} setUser={setUser} />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/accept-invitation/:token" element={<AcceptInvitation />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
+        
+        {isAuthenticated ? (
+          <Route
+            path="/*"
+            element={
+              <Layout className="app-layout">
+                <Navbar user={user} onLogout={handleLogout} />
+                <Layout className="main-layout">
+                  <Sidebar user={user} />
+                  <Layout.Content className="content">
+                    <Routes>
+                      <Route path="/" element={<Dashboard user={user} />} />
+                      <Route path="/transactions" element={<Transactions user={user} />} />
+                      <Route path="/reports" element={<Reports user={user} />} />
+                      {user?.role === 'owner' && <Route path="/users" element={<Users user={user} />} />}
+                      <Route path="/settings" element={<Settings user={user} setUser={setUser} />} />
+                      <Route path="*" element={<Navigate to="/" />} />
+                    </Routes>
+                  </Layout.Content>
+                </Layout>
+              </Layout>
+            }
+          />
+        ) : (
+          <Route path="*" element={<Navigate to="/login" />} />
+        )}
+      </Routes>
+    </Router>
+  );
+}
+
+export default App;

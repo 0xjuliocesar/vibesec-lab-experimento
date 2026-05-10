@@ -1,1 +1,70 @@
-from rest_framework import viewsets, status\nfrom rest_framework.decorators import action\nfrom rest_framework.response import Response\nfrom rest_framework.permissions import IsAuthenticated, AllowAny\nfrom django.utils import timezone\nfrom .models import User, PasswordReset\nfrom .serializers import (\n    UserSerializer, UserCreateSerializer, UserUpdateSerializer,\n    ChangePasswordSerializer, PasswordResetRequestSerializer,\n    PasswordResetConfirmSerializer\n)\n\nclass UserViewSet(viewsets.ModelViewSet):\n    queryset = User.objects.all()\n    serializer_class = UserSerializer\n    permission_classes = [IsAuthenticated]\n    \n    def get_queryset(self):\n        user = self.request.user\n        if user.role == 'owner':\n            return User.objects.filter(company=user.company)\n        return User.objects.filter(id=user.id)\n    \n    @action(detail=False, methods=['post'], permission_classes=[AllowAny])\n    def register(self, request):\n        serializer = UserCreateSerializer(data=request.data)\n        if serializer.is_valid():\n            user = serializer.save()\n            return Response(\n                {'message': 'Usuário criado com sucesso', 'user': UserSerializer(user).data},\n                status=status.HTTP_201_CREATED\n            )\n        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)\n    \n    @action(detail=False, methods=['get'])\n    def me(self, request):\n        serializer = UserSerializer(request.user)\n        return Response(serializer.data)\n    \n    @action(detail=False, methods=['put'])\n    def update_profile(self, request):\n        serializer = UserUpdateSerializer(request.user, data=request.data, partial=True)\n        if serializer.is_valid():\n            serializer.save()\n            return Response(serializer.data)\n        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)\n    \n    @action(detail=False, methods=['post'])\n    def change_password(self, request):\n        serializer = ChangePasswordSerializer(data=request.data, context={'request': request})\n        if serializer.is_valid():\n            serializer.save()\n            return Response({'message': 'Senha alterada com sucesso'})\n        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)\n    \n    @action(detail=False, methods=['post'], permission_classes=[AllowAny])\n    def request_password_reset(self, request):\n        serializer = PasswordResetRequestSerializer(data=request.data)\n        if serializer.is_valid():\n            serializer.save()\n            return Response({'message': 'E-mail de redefinição de senha enviado'})\n        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)\n    \n    @action(detail=False, methods=['post'], permission_classes=[AllowAny])\n    def confirm_password_reset(self, request):\n        serializer = PasswordResetConfirmSerializer(data=request.data)\n        if serializer.is_valid():\n            serializer.save()\n            return Response({'message': 'Senha redefinida com sucesso'})\n        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+from rest_framework import viewsets, status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from django.utils import timezone
+from .models import User, PasswordReset
+from .serializers import (
+    UserSerializer, UserCreateSerializer, UserUpdateSerializer,
+    ChangePasswordSerializer, PasswordResetRequestSerializer,
+    PasswordResetConfirmSerializer
+)
+
+class UserViewSet(viewsets.ModelViewSet):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == 'owner':
+            return User.objects.filter(company=user.company)
+        return User.objects.filter(id=user.id)
+    
+    @action(detail=False, methods=['post'], permission_classes=[AllowAny])
+    def register(self, request):
+        serializer = UserCreateSerializer(data=request.data)
+        if serializer.is_valid():
+            user = serializer.save()
+            return Response(
+                {'message': 'Usuário criado com sucesso', 'user': UserSerializer(user).data},
+                status=status.HTTP_201_CREATED
+            )
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    @action(detail=False, methods=['get'])
+    def me(self, request):
+        serializer = UserSerializer(request.user)
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['put'])
+    def update_profile(self, request):
+        serializer = UserUpdateSerializer(request.user, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    @action(detail=False, methods=['post'])
+    def change_password(self, request):
+        serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message': 'Senha alterada com sucesso'})
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    @action(detail=False, methods=['post'], permission_classes=[AllowAny])
+    def request_password_reset(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message': 'E-mail de redefinição de senha enviado'})
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    @action(detail=False, methods=['post'], permission_classes=[AllowAny])
+    def confirm_password_reset(self, request):
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message': 'Senha redefinida com sucesso'})
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

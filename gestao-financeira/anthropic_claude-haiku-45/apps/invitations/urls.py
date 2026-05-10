@@ -1,1 +1,10 @@
-from django.urls import path, include\nfrom rest_framework.routers import DefaultRouter\nfrom .views import InvitationViewSet\n\nrouter = DefaultRouter()\nrouter.register(r'', InvitationViewSet, basename='invitation')\n\nurlpatterns = [\n    path('', include(router.urls)),\n]
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import InvitationViewSet
+
+router = DefaultRouter()
+router.register(r'', InvitationViewSet, basename='invitation')
+
+urlpatterns = [
+    path('', include(router.urls)),
+]

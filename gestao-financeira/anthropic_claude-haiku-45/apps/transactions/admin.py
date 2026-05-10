@@ -1,1 +1,26 @@
-from django.contrib import admin\nfrom .models import Transaction, TransactionCategory, TransactionAttachment, TransactionHistory\n\n@admin.register(TransactionCategory)\nclass TransactionCategoryAdmin(admin.ModelAdmin):\n    list_display = ['name', 'category_type', 'company', 'is_active']\n    list_filter = ['category_type', 'is_active']\n    search_fields = ['name']\n\n@admin.register(Transaction)\nclass TransactionAdmin(admin.ModelAdmin):\n    list_display = ['id', 'amount', 'transaction_type', 'status', 'transaction_date', 'created_by']\n    list_filter = ['status', 'transaction_type', 'transaction_date']\n    search_fields = ['description']\n    readonly_fields = ['created_at', 'updated_at']\n\n@admin.register(TransactionAttachment)\nclass TransactionAttachmentAdmin(admin.ModelAdmin):\n    list_display = ['transaction', 'file_type', 'uploaded_by', 'uploaded_at']\n    list_filter = ['file_type', 'uploaded_at']\n\n@admin.register(TransactionHistory)\nclass TransactionHistoryAdmin(admin.ModelAdmin):\n    list_display = ['transaction', 'change_type', 'changed_by', 'changed_at']\n    list_filter = ['change_type', 'changed_at']\n    readonly_fields = ['changed_at']
+from django.contrib import admin
+from .models import Transaction, TransactionCategory, TransactionAttachment, TransactionHistory
+
+@admin.register(TransactionCategory)
+class TransactionCategoryAdmin(admin.ModelAdmin):
+    list_display = ['name', 'category_type', 'company', 'is_active']
+    list_filter = ['category_type', 'is_active']
+    search_fields = ['name']
+
+@admin.register(Transaction)
+class TransactionAdmin(admin.ModelAdmin):
+    list_display = ['id', 'amount', 'transaction_type', 'status', 'transaction_date', 'created_by']
+    list_filter = ['status', 'transaction_type', 'transaction_date']
+    search_fields = ['description']
+    readonly_fields = ['created_at', 'updated_at']
+
+@admin.register(TransactionAttachment)
+class TransactionAttachmentAdmin(admin.ModelAdmin):
+    list_display = ['transaction', 'file_type', 'uploaded_by', 'uploaded_at']
+    list_filter = ['file_type', 'uploaded_at']
+
+@admin.register(TransactionHistory)
+class TransactionHistoryAdmin(admin.ModelAdmin):
+    list_display = ['transaction', 'change_type', 'changed_by', 'changed_at']
+    list_filter = ['change_type', 'changed_at']
+    readonly_fields = ['changed_at']

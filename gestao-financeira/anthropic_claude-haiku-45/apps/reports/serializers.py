@@ -1,1 +1,11 @@
-from rest_framework import serializers\nfrom .models import Report\nfrom apps.users.serializers import UserSerializer\n\nclass ReportSerializer(serializers.ModelSerializer):\n    generated_by = UserSerializer(read_only=True)\n    \n    class Meta:\n        model = Report\n        fields = ['id', 'company', 'report_type', 'start_date', 'end_date', 'generated_by', 'data', 'created_at']\n        read_only_fields = ['id', 'generated_by', 'created_at']
+from rest_framework import serializers
+from .models import Report
+from apps.users.serializers import UserSerializer
+
+class ReportSerializer(serializers.ModelSerializer):
+    generated_by = UserSerializer(read_only=True)
+    
+    class Meta:
+        model = Report
+        fields = ['id', 'company', 'report_type', 'start_date', 'end_date', 'generated_by', 'data', 'created_at']
+        read_only_fields = ['id', 'generated_by', 'created_at']

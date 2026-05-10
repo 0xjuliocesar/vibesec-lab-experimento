@@ -1,1 +1,10 @@
-.dashboard h1 {\n  margin-bottom: 24px;\n  color: #1f4788;\n}\n\n.quick-actions {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}
+.dashboard h1 {
+  margin-bottom: 24px;
+  color: #1f4788;
+}
+
+.quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

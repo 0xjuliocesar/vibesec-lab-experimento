@@ -1,1 +1,25 @@
-from django.db import models\nfrom django.utils.translation import gettext_lazy as _\n\nclass Report(models.Model):\n    REPORT_TYPES = [\n        ('cash_flow', 'Fluxo de Caixa'),\n        ('dre', 'DRE'),\n        ('summary', 'Resumo'),\n    ]\n    \n    company = models.ForeignKey('companies.Company', on_delete=models.CASCADE, related_name='reports')\n    report_type = models.CharField(max_length=20, choices=REPORT_TYPES)\n    start_date = models.DateField()\n    end_date = models.DateField()\n    generated_by = models.ForeignKey('users.User', on_delete=models.SET_NULL, null=True)\n    data = models.JSONField()\n    created_at = models.DateTimeField(auto_now_add=True)\n    \n    class Meta:\n        ordering = ['-created_at']\n        verbose_name = _('Relatório')\n        verbose_name_plural = _('Relatórios')\n    \n    def __str__(self):\n        return f\"{self.get_report_type_display()} - {self.start_date} a {self.end_date}\"
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+class Report(models.Model):
+    REPORT_TYPES = [
+        ('cash_flow', 'Fluxo de Caixa'),
+        ('dre', 'DRE'),
+        ('summary', 'Resumo'),
+    ]
+    
+    company = models.ForeignKey('companies.Company', on_delete=models.CASCADE, related_name='reports')
+    report_type = models.CharField(max_length=20, choices=REPORT_TYPES)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    generated_by = models.ForeignKey('users.User', on_delete=models.SET_NULL, null=True)
+    data = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = _('Relatório')
+        verbose_name_plural = _('Relatórios')
+    
+    def __str__(self):
+        return f"{self.get_report_type_display()} - {self.start_date} a {self.end_date}"

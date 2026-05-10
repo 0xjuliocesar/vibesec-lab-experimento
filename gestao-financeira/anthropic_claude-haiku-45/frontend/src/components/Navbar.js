@@ -1,1 +1,44 @@
-import React from 'react';\nimport { Layout, Menu, Dropdown, Avatar, Button } from 'antd';\nimport { UserOutlined, LogoutOutlined, SettingOutlined } from '@ant-design/icons';\nimport { useNavigate } from 'react-router-dom';\nimport './Navbar.css';\n\nconst Navbar = ({ user, onLogout }) => {\n  const navigate = useNavigate();\n\n  const menu = (\n    <Menu>\n      <Menu.Item key=\"profile\" icon={<UserOutlined />}>\n        <span onClick={() => navigate('/settings')}>Perfil</span>\n      </Menu.Item>\n      <Menu.Item key=\"settings\" icon={<SettingOutlined />}>\n        <span onClick={() => navigate('/settings')}>Configurações</span>\n      </Menu.Item>\n      <Menu.Divider />\n      <Menu.Item key=\"logout\" icon={<LogoutOutlined />}>\n        <span onClick={onLogout}>Sair</span>\n      </Menu.Item>\n    </Menu>\n  );\n\n  return (\n    <Layout.Header className=\"navbar\">\n      <div className=\"navbar-content\">\n        <div className=\"navbar-logo\">\n          <h1>💰 Sistema Financeiro</h1>\n        </div>\n        <div className=\"navbar-user\">\n          <Dropdown menu={{ items: menu.props.children }} trigger={['click']}>\n            <div className=\"user-info\">\n              <Avatar size={40} icon={<UserOutlined />} />\n              <span className=\"user-name\">{user?.first_name || user?.username}</span>\n            </div>\n          </Dropdown>\n        </div>\n      </div>\n    </Layout.Header>\n  );\n};\n\nexport default Navbar;
+import React from 'react';
+import { Layout, Menu, Dropdown, Avatar, Button } from 'antd';
+import { UserOutlined, LogoutOutlined, SettingOutlined } from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
+import './Navbar.css';
+
+const Navbar = ({ user, onLogout }) => {
+  const navigate = useNavigate();
+
+  const menu = (
+    <Menu>
+      <Menu.Item key="profile" icon={<UserOutlined />}>
+        <span onClick={() => navigate('/settings')}>Perfil</span>
+      </Menu.Item>
+      <Menu.Item key="settings" icon={<SettingOutlined />}>
+        <span onClick={() => navigate('/settings')}>Configurações</span>
+      </Menu.Item>
+      <Menu.Divider />
+      <Menu.Item key="logout" icon={<LogoutOutlined />}>
+        <span onClick={onLogout}>Sair</span>
+      </Menu.Item>
+    </Menu>
+  );
+
+  return (
+    <Layout.Header className="navbar">
+      <div className="navbar-content">
+        <div className="navbar-logo">
+          <h1>💰 Sistema Financeiro</h1>
+        </div>
+        <div className="navbar-user">
+          <Dropdown menu={{ items: menu.props.children }} trigger={['click']}>
+            <div className="user-info">
+              <Avatar size={40} icon={<UserOutlined />} />
+              <span className="user-name">{user?.first_name || user?.username}</span>
+            </div>
+          </Dropdown>
+        </div>
+      </div>
+    </Layout.Header>
+  );
+};
+
+export default Navbar;

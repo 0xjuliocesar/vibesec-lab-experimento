@@ -1,1 +1,11 @@
-from django.urls import path, include\nfrom rest_framework.routers import DefaultRouter\nfrom .views import TransactionViewSet, TransactionCategoryViewSet\n\nrouter = DefaultRouter()\nrouter.register(r'categories', TransactionCategoryViewSet, basename='category')\nrouter.register(r'', TransactionViewSet, basename='transaction')\n\nurlpatterns = [\n    path('', include(router.urls)),\n]
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import TransactionViewSet, TransactionCategoryViewSet
+
+router = DefaultRouter()
+router.register(r'categories', TransactionCategoryViewSet, basename='category')
+router.register(r'', TransactionViewSet, basename='transaction')
+
+urlpatterns = [
+    path('', include(router.urls)),
+]

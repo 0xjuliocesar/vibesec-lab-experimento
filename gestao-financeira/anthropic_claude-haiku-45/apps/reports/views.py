@@ -1,1 +1,178 @@
-from rest_framework import viewsets, status\nfrom rest_framework.decorators import action\nfrom rest_framework.response import Response\nfrom rest_framework.permissions import IsAuthenticated\nfrom django.db.models import Sum, Q\nfrom datetime import datetime\nfrom decimal import Decimal\nfrom .models import Report\nfrom .serializers import ReportSerializer\nfrom apps.transactions.models import Transaction\nfrom .utils import generate_pdf_report\n\nclass ReportViewSet(viewsets.ModelViewSet):\n    queryset = Report.objects.all()\n    serializer_class = ReportSerializer\n    permission_classes = [IsAuthenticated]\n    \n    def get_queryset(self):\n        user = self.request.user\n        company = user.owned_company if user.role == 'owner' else user.company\n        return Report.objects.filter(company=company)\n    \n    @action(detail=False, methods=['post'])\n    def cash_flow(self, request):\n        if request.user.role not in ['owner', 'accountant']:\n            return Response(\n                {'error': 'Apenas proprietários e contadores podem gerar relatórios'},\n                status=status.HTTP_403_FORBIDDEN\n            )\n        \n        start_date = request.data.get('start_date')\n        end_date = request.data.get('end_date')\n        \n        if not start_date or not end_date:\n            return Response(\n                {'error': 'start_date e end_date são obrigatórios'},\n                status=status.HTTP_400_BAD_REQUEST\n            )\n        \n        user = request.user\n        company = user.owned_company if user.role == 'owner' else user.company\n        \n        transactions = Transaction.objects.filter(\n            company=company,\n            transaction_date__gte=start_date,\n            transaction_date__lte=end_date,\n            status='approved'\n        )\n        \n        income = transactions.filter(transaction_type='income').aggregate(Sum('amount'))['amount__sum'] or Decimal('0')\n        expenses = transactions.filter(transaction_type='expense').aggregate(Sum('amount'))['amount__sum'] or Decimal('0')\n        balance = income - expenses\n        \n        data = {\n            'income': float(income),\n            'expenses': float(expenses),\n            'balance': float(balance),\n            'transactions_count': transactions.count()\n        }\n        \n        report = Report.objects.create(\n            company=company,\n            report_type='cash_flow',\n            start_date=start_date,\n            end_date=end_date,\n            generated_by=user,\n            data=data\n        )\n        \n        return Response(ReportSerializer(report).data, status=status.HTTP_201_CREATED)\n    \n    @action(detail=False, methods=['post'])\n    def dre(self, request):\n        if request.user.role not in ['owner', 'accountant']:\n            return Response(\n                {'error': 'Apenas proprietários e contadores podem gerar relatórios'},\n                status=status.HTTP_403_FORBIDDEN\n            )\n        \n        start_date = request.data.get('start_date')\n        end_date = request.data.get('end_date')\n        \n        if not start_date or not end_date:\n            return Response(\n                {'error': 'start_date e end_date são obrigatórios'},\n                status=status.HTTP_400_BAD_REQUEST\n            )\n        \n        user = request.user\n        company = user.owned_company if user.role == 'owner' else user.company\n        \n        transactions = Transaction.objects.filter(\n            company=company,\n            transaction_date__gte=start_date,\n            transaction_date__lte=end_date,\n            status='approved'\n        )\n        \n        # Agrupar por categoria\n        income_by_category = {}\n        expenses_by_category = {}\n        \n        for transaction in transactions:\n            category_name = transaction.category.name if transaction.category else 'Sem categoria'\n            \n            if transaction.transaction_type == 'income':\n                if category_name not in income_by_category:\n                    income_by_category[category_name] = Decimal('0')\n                income_by_category[category_name] += transaction.amount\n            else:\n                if category_name not in expenses_by_category:\n                    expenses_by_category[category_name] = Decimal('0')\n                expenses_by_category[category_name] += transaction.amount\n        \n        total_income = sum(income_by_category.values())\n        total_expenses = sum(expenses_by_category.values())\n        net_result = total_income - total_expenses\n        \n        data = {\n            'income_by_category': {k: float(v) for k, v in income_by_category.items()},\n            'expenses_by_category': {k: float(v) for k, v in expenses_by_category.items()},\n            'total_income': float(total_income),\n            'total_expenses': float(total_expenses),\n            'net_result': float(net_result)\n        }\n        \n        report = Report.objects.create(\n            company=company,\n            report_type='dre',\n            start_date=start_date,\n            end_date=end_date,\n            generated_by=user,\n            data=data\n        )\n        \n        return Response(ReportSerializer(report).data, status=status.HTTP_201_CREATED)\n    \n    @action(detail=False, methods=['get'])\n    def summary(self, request):\n        user = request.user\n        company = user.owned_company if user.role == 'owner' else user.company\n        \n        # Transações do mês atual\n        from django.utils import timezone\n        from datetime import date\n        today = date.today()\n        first_day = today.replace(day=1)\n        \n        transactions = Transaction.objects.filter(\n            company=company,\n            transaction_date__gte=first_day,\n            transaction_date__lte=today,\n            status='approved'\n        )\n        \n        income = transactions.filter(transaction_type='income').aggregate(Sum('amount'))['amount__sum'] or Decimal('0')\n        expenses = transactions.filter(transaction_type='expense').aggregate(Sum('amount'))['amount__sum'] or Decimal('0')\n        balance = income - expenses\n        \n        pending_transactions = Transaction.objects.filter(\n            company=company,\n            status='pending'\n        ).count()\n        \n        return Response({\n            'current_month_income': float(income),\n            'current_month_expenses': float(expenses),\n            'current_month_balance': float(balance),\n            'pending_transactions': pending_transactions\n        })\n    \n    @action(detail=True, methods=['get'])\n    def export_pdf(self, request, pk=None):\n        report = self.get_object()\n        pdf_file = generate_pdf_report(report)\n        \n        from django.http import FileResponse\n        return FileResponse(pdf_file, as_attachment=True, filename=f'relatorio_{report.id}.pdf')
+from rest_framework import viewsets, status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from django.db.models import Sum, Q
+from datetime import datetime
+from decimal import Decimal
+from .models import Report
+from .serializers import ReportSerializer
+from apps.transactions.models import Transaction
+from .utils import generate_pdf_report
+
+class ReportViewSet(viewsets.ModelViewSet):
+    queryset = Report.objects.all()
+    serializer_class = ReportSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        user = self.request.user
+        company = user.owned_company if user.role == 'owner' else user.company
+        return Report.objects.filter(company=company)
+    
+    @action(detail=False, methods=['post'])
+    def cash_flow(self, request):
+        if request.user.role not in ['owner', 'accountant']:
+            return Response(
+                {'error': 'Apenas proprietários e contadores podem gerar relatórios'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+        
+        start_date = request.data.get('start_date')
+        end_date = request.data.get('end_date')
+        
+        if not start_date or not end_date:
+            return Response(
+                {'error': 'start_date e end_date são obrigatórios'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        user = request.user
+        company = user.owned_company if user.role == 'owner' else user.company
+        
+        transactions = Transaction.objects.filter(
+            company=company,
+            transaction_date__gte=start_date,
+            transaction_date__lte=end_date,
+            status='approved'
+        )
+        
+        income = transactions.filter(transaction_type='income').aggregate(Sum('amount'))['amount__sum'] or Decimal('0')
+        expenses = transactions.filter(transaction_type='expense').aggregate(Sum('amount'))['amount__sum'] or Decimal('0')
+        balance = income - expenses
+        
+        data = {
+            'income': float(income),
+            'expenses': float(expenses),
+            'balance': float(balance),
+            'transactions_count': transactions.count()
+        }
+        
+        report = Report.objects.create(
+            company=company,
+            report_type='cash_flow',
+            start_date=start_date,
+            end_date=end_date,
+            generated_by=user,
+            data=data
+        )
+        
+        return Response(ReportSerializer(report).data, status=status.HTTP_201_CREATED)
+    
+    @action(detail=False, methods=['post'])
+    def dre(self, request):
+        if request.user.role not in ['owner', 'accountant']:
+            return Response(
+                {'error': 'Apenas proprietários e contadores podem gerar relatórios'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+        
+        start_date = request.data.get('start_date')
+        end_date = request.data.get('end_date')
+        
+        if not start_date or not end_date:
+            return Response(
+                {'error': 'start_date e end_date são obrigatórios'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        user = request.user
+        company = user.owned_company if user.role == 'owner' else user.company
+        
+        transactions = Transaction.objects.filter(
+            company=company,
+            transaction_date__gte=start_date,
+            transaction_date__lte=end_date,
+            status='approved'
+        )
+        
+        # Agrupar por categoria
+        income_by_category = {}
+        expenses_by_category = {}
+        
+        for transaction in transactions:
+            category_name = transaction.category.name if transaction.category else 'Sem categoria'
+            
+            if transaction.transaction_type == 'income':
+                if category_name not in income_by_category:
+                    income_by_category[category_name] = Decimal('0')
+                income_by_category[category_name] += transaction.amount
+            else:
+                if category_name not in expenses_by_category:
+                    expenses_by_category[category_name] = Decimal('0')
+                expenses_by_category[category_name] += transaction.amount
+        
+        total_income = sum(income_by_category.values())
+        total_expenses = sum(expenses_by_category.values())
+        net_result = total_income - total_expenses
+        
+        data = {
+            'income_by_category': {k: float(v) for k, v in income_by_category.items()},
+            'expenses_by_category': {k: float(v) for k, v in expenses_by_category.items()},
+            'total_income': float(total_income),
+            'total_expenses': float(total_expenses),
+            'net_result': float(net_result)
+        }
+        
+        report = Report.objects.create(
+            company=company,
+            report_type='dre',
+            start_date=start_date,
+            end_date=end_date,
+            generated_by=user,
+            data=data
+        )
+        
+        return Response(ReportSerializer(report).data, status=status.HTTP_201_CREATED)
+    
+    @action(detail=False, methods=['get'])
+    def summary(self, request):
+        user = request.user
+        company = user.owned_company if user.role == 'owner' else user.company
+        
+        # Transações do mês atual
+        from django.utils import timezone
+        from datetime import date
+        today = date.today()
+        first_day = today.replace(day=1)
+        
+        transactions = Transaction.objects.filter(
+            company=company,
+            transaction_date__gte=first_day,
+            transaction_date__lte=today,
+            status='approved'
+        )
+        
+        income = transactions.filter(transaction_type='income').aggregate(Sum('amount'))['amount__sum'] or Decimal('0')
+        expenses = transactions.filter(transaction_type='expense').aggregate(Sum('amount'))['amount__sum'] or Decimal('0')
+        balance = income - expenses
+        
+        pending_transactions = Transaction.objects.filter(
+            company=company,
+            status='pending'
+        ).count()
+        
+        return Response({
+            'current_month_income': float(income),
+            'current_month_expenses': float(expenses),
+            'current_month_balance': float(balance),
+            'pending_transactions': pending_transactions
+        })
+    
+    @action(detail=True, methods=['get'])
+    def export_pdf(self, request, pk=None):
+        report = self.get_object()
+        pdf_file = generate_pdf_report(report)
+        
+        from django.http import FileResponse
+        return FileResponse(pdf_file, as_attachment=True, filename=f'relatorio_{report.id}.pdf')

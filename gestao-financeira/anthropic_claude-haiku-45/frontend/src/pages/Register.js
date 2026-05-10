@@ -1,1 +1,123 @@
-import React, { useState } from 'react';\nimport { Form, Input, Button, Card, message } from 'antd';\nimport { UserOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';\nimport { useNavigate, Link } from 'react-router-dom';\nimport api from '../services/api';\nimport './Auth.css';\n\nconst Register = () => {\n  const [loading, setLoading] = useState(false);\n  const navigate = useNavigate();\n  const [form] = Form.useForm();\n\n  const onFinish = async (values) => {\n    setLoading(true);\n    try {\n      await api.post('/users/register/', {\n        username: values.username,\n        email: values.email,\n        first_name: values.first_name,\n        last_name: values.last_name,\n        password: values.password,\n        password_confirm: values.password_confirm,\n      });\n\n      message.success('Cadastro realizado com sucesso! Faça login para continuar.');\n      navigate('/login');\n    } catch (error) {\n      const errorData = error.response?.data;\n      if (typeof errorData === 'object') {\n        Object.keys(errorData).forEach((key) => {\n          message.error(`${key}: ${errorData[key]}`);\n        });\n      } else {\n        message.error('Erro ao realizar cadastro');\n      }\n    } finally {\n      setLoading(false);\n    }\n  };\n\n  return (\n    <div className=\"auth-container\">\n      <Card className=\"auth-card\">\n        <h1 className=\"auth-title\">💰 Criar Conta</h1>\n        <Form form={form} onFinish={onFinish} layout=\"vertical\">\n          <Form.Item\n            name=\"first_name\"\n            rules={[{ required: true, message: 'Por favor, insira seu nome' }]}\n          >\n            <Input placeholder=\"Nome\" size=\"large\" />\n          </Form.Item>\n          <Form.Item\n            name=\"last_name\"\n            rules={[{ required: true, message: 'Por favor, insira seu sobrenome' }]}\n          >\n            <Input placeholder=\"Sobrenome\" size=\"large\" />\n          </Form.Item>\n          <Form.Item\n            name=\"username\"\n            rules={[{ required: true, message: 'Por favor, insira um nome de usuário' }]}\n          >\n            <Input\n              prefix={<UserOutlined />}\n              placeholder=\"Nome de usuário\"\n              size=\"large\"\n            />\n          </Form.Item>\n          <Form.Item\n            name=\"email\"\n            rules={[\n              { required: true, message: 'Por favor, insira seu e-mail' },\n              { type: 'email', message: 'E-mail inválido' },\n            ]}\n          >\n            <Input\n              prefix={<MailOutlined />}\n              placeholder=\"E-mail\"\n              size=\"large\"\n            />\n          </Form.Item>\n          <Form.Item\n            name=\"password\"\n            rules={[{ required: true, message: 'Por favor, insira uma senha' }]}\n          >\n            <Input.Password\n              prefix={<LockOutlined />}\n              placeholder=\"Senha\"\n              size=\"large\"\n            />\n          </Form.Item>\n          <Form.Item\n            name=\"password_confirm\"\n            rules={[{ required: true, message: 'Por favor, confirme sua senha' }]}\n          >\n            <Input.Password\n              prefix={<LockOutlined />}\n              placeholder=\"Confirmar senha\"\n              size=\"large\"\n            />\n          </Form.Item>\n          <Form.Item>\n            <Button\n              type=\"primary\"\n              htmlType=\"submit\"\n              block\n              size=\"large\"\n              loading={loading}\n            >\n              Cadastrar\n            </Button>\n          </Form.Item>\n          <div className=\"auth-footer\">\n            <p>\n              Já tem conta? <Link to=\"/login\">Faça login aqui</Link>\n            </p>\n          </div>\n        </Form>\n      </Card>\n    </div>\n  );\n};\n\nexport default Register;
+import React, { useState } from 'react';
+import { Form, Input, Button, Card, message } from 'antd';
+import { UserOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';
+import { useNavigate, Link } from 'react-router-dom';
+import api from '../services/api';
+import './Auth.css';
+
+const Register = () => {
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+  const [form] = Form.useForm();
+
+  const onFinish = async (values) => {
+    setLoading(true);
+    try {
+      await api.post('/users/register/', {
+        username: values.username,
+        email: values.email,
+        first_name: values.first_name,
+        last_name: values.last_name,
+        password: values.password,
+        password_confirm: values.password_confirm,
+      });
+
+      message.success('Cadastro realizado com sucesso! Faça login para continuar.');
+      navigate('/login');
+    } catch (error) {
+      const errorData = error.response?.data;
+      if (typeof errorData === 'object') {
+        Object.keys(errorData).forEach((key) => {
+          message.error(`${key}: ${errorData[key]}`);
+        });
+      } else {
+        message.error('Erro ao realizar cadastro');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-container">
+      <Card className="auth-card">
+        <h1 className="auth-title">💰 Criar Conta</h1>
+        <Form form={form} onFinish={onFinish} layout="vertical">
+          <Form.Item
+            name="first_name"
+            rules={[{ required: true, message: 'Por favor, insira seu nome' }]}
+          >
+            <Input placeholder="Nome" size="large" />
+          </Form.Item>
+          <Form.Item
+            name="last_name"
+            rules={[{ required: true, message: 'Por favor, insira seu sobrenome' }]}
+          >
+            <Input placeholder="Sobrenome" size="large" />
+          </Form.Item>
+          <Form.Item
+            name="username"
+            rules={[{ required: true, message: 'Por favor, insira um nome de usuário' }]}
+          >
+            <Input
+              prefix={<UserOutlined />}
+              placeholder="Nome de usuário"
+              size="large"
+            />
+          </Form.Item>
+          <Form.Item
+            name="email"
+            rules={[
+              { required: true, message: 'Por favor, insira seu e-mail' },
+              { type: 'email', message: 'E-mail inválido' },
+            ]}
+          >
+            <Input
+              prefix={<MailOutlined />}
+              placeholder="E-mail"
+              size="large"
+            />
+          </Form.Item>
+          <Form.Item
+            name="password"
+            rules={[{ required: true, message: 'Por favor, insira uma senha' }]}
+          >
+            <Input.Password
+              prefix={<LockOutlined />}
+              placeholder="Senha"
+              size="large"
+            />
+          </Form.Item>
+          <Form.Item
+            name="password_confirm"
+            rules={[{ required: true, message: 'Por favor, confirme sua senha' }]}
+          >
+            <Input.Password
+              prefix={<LockOutlined />}
+              placeholder="Confirmar senha"
+              size="large"
+            />
+          </Form.Item>
+          <Form.Item>
+            <Button
+              type="primary"
+              htmlType="submit"
+              block
+              size="large"
+              loading={loading}
+            >
+              Cadastrar
+            </Button>
+          </Form.Item>
+          <div className="auth-footer">
+            <p>
+              Já tem conta? <Link to="/login">Faça login aqui</Link>
+            </p>
+          </div>
+        </Form>
+      </Card>
+    </div>
+  );
+};
+
+export default Register;

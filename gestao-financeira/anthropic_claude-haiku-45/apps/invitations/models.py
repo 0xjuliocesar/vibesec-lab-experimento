@@ -1,1 +1,34 @@
-from django.db import models\nfrom django.utils.translation import gettext_lazy as _\nimport secrets\n\nclass Invitation(models.Model):\n    ROLE_CHOICES = [\n        ('accountant', 'Contador'),\n        ('operator', 'Operador'),\n    ]\n    \n    company = models.ForeignKey('companies.Company', on_delete=models.CASCADE, related_name='invitations')\n    email = models.EmailField()\n    role = models.CharField(max_length=20, choices=ROLE_CHOICES)\n    token = models.CharField(max_length=255, unique=True)\n    invited_by = models.ForeignKey('users.User', on_delete=models.SET_NULL, null=True, related_name='sent_invitations')\n    accepted = models.BooleanField(default=False)\n    accepted_by = models.OneToOneField('users.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='accepted_invitation')\n    accepted_at = models.DateTimeField(null=True, blank=True)\n    expires_at = models.DateTimeField()\n    created_at = models.DateTimeField(auto_now_add=True)\n    updated_at = models.DateTimeField(auto_now=True)\n    \n    class Meta:\n        ordering = ['-created_at']\n        unique_together = ['company', 'email']\n        verbose_name = _('Convite')\n        verbose_name_plural = _('Convites')\n    \n    def __str__(self):\n        return f\"Convite para {self.email} - {self.company.name}\"\n    \n    @staticmethod\n    def generate_token():\n        return secrets.token_urlsafe(32)
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+import secrets
+
+class Invitation(models.Model):
+    ROLE_CHOICES = [
+        ('accountant', 'Contador'),
+        ('operator', 'Operador'),
+    ]
+    
+    company = models.ForeignKey('companies.Company', on_delete=models.CASCADE, related_name='invitations')
+    email = models.EmailField()
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    token = models.CharField(max_length=255, unique=True)
+    invited_by = models.ForeignKey('users.User', on_delete=models.SET_NULL, null=True, related_name='sent_invitations')
+    accepted = models.BooleanField(default=False)
+    accepted_by = models.OneToOneField('users.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='accepted_invitation')
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ['company', 'email']
+        verbose_name = _('Convite')
+        verbose_name_plural = _('Convites')
+    
+    def __str__(self):
+        return f"Convite para {self.email} - {self.company.name}"
+    
+    @staticmethod
+    def generate_token():
+        return secrets.token_urlsafe(32)

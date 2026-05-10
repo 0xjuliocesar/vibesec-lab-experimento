@@ -1,1 +1,12 @@
-from django.urls import path, include\nfrom rest_framework.routers import DefaultRouter\nfrom .views import CompanyViewSet, BankAccountViewSet, BankStatementViewSet\n\nrouter = DefaultRouter()\nrouter.register(r'companies', CompanyViewSet, basename='company')\nrouter.register(r'bank-accounts', BankAccountViewSet, basename='bank-account')\nrouter.register(r'bank-statements', BankStatementViewSet, basename='bank-statement')\n\nurlpatterns = [\n    path('', include(router.urls)),\n]
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import CompanyViewSet, BankAccountViewSet, BankStatementViewSet
+
+router = DefaultRouter()
+router.register(r'companies', CompanyViewSet, basename='company')
+router.register(r'bank-accounts', BankAccountViewSet, basename='bank-account')
+router.register(r'bank-statements', BankStatementViewSet, basename='bank-statement')
+
+urlpatterns = [
+    path('', include(router.urls)),
+]

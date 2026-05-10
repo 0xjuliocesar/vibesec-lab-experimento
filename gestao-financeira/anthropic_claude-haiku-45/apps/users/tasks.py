@@ -1,1 +1,65 @@
-from celery import shared_task\nfrom django.core.mail import send_mail\nfrom django.conf import settings\nfrom django.urls import reverse\nfrom .models import User\n\n@shared_task\ndef send_password_reset_email(user_id, token):\n    user = User.objects.get(id=user_id)\n    reset_url = f\"{settings.FRONTEND_URL}/reset-password/{token}\"\n    \n    subject = 'Redefinição de Senha - Sistema Financeiro'\n    message = f\"\"\"\n    Olá {user.first_name},\n    \n    Você solicitou uma redefinição de senha. Clique no link abaixo para redefinir sua senha:\n    \n    {reset_url}\n    \n    Este link expira em 24 horas.\n    \n    Se você não solicitou esta redefinição, ignore este e-mail.\n    \n    Atenciosamente,\n    Sistema Financeiro\n    \"\"\"\n    \n    send_mail(\n        subject,\n        message,\n        settings.DEFAULT_FROM_EMAIL,\n        [user.email],\n        fail_silently=False,\n    )\n\n@shared_task\ndef send_invitation_email(invitation_id):\n    from apps.invitations.models import Invitation\n    invitation = Invitation.objects.get(id=invitation_id)\n    \n    accept_url = f\"{settings.FRONTEND_URL}/accept-invitation/{invitation.token}\"\n    \n    subject = f'Convite para {invitation.company.name} - Sistema Financeiro'\n    message = f\"\"\"\n    Olá,\n    \n    Você foi convidado para trabalhar como {invitation.get_role_display()} na empresa {invitation.company.name}.\n    \n    Clique no link abaixo para aceitar o convite e criar sua senha:\n    \n    {accept_url}\n    \n    Este link expira em 7 dias.\n    \n    Atenciosamente,\n    Sistema Financeiro\n    \"\"\"\n    \n    send_mail(\n        subject,\n        message,\n        settings.DEFAULT_FROM_EMAIL,\n        [invitation.email],\n        fail_silently=False,\n    )
+from celery import shared_task
+from django.core.mail import send_mail
+from django.conf import settings
+from django.urls import reverse
+from .models import User
+
+@shared_task
+def send_password_reset_email(user_id, token):
+    user = User.objects.get(id=user_id)
+    reset_url = f"{settings.FRONTEND_URL}/reset-password/{token}"
+    
+    subject = 'Redefinição de Senha - Sistema Financeiro'
+    message = f"""
+    Olá {user.first_name},
+    
+    Você solicitou uma redefinição de senha. Clique no link abaixo para redefinir sua senha:
+    
+    {reset_url}
+    
+    Este link expira em 24 horas.
+    
+    Se você não solicitou esta redefinição, ignore este e-mail.
+    
+    Atenciosamente,
+    Sistema Financeiro
+    """
+    
+    send_mail(
+        subject,
+        message,
+        settings.DEFAULT_FROM_EMAIL,
+        [user.email],
+        fail_silently=False,
+    )
+
+@shared_task
+def send_invitation_email(invitation_id):
+    from apps.invitations.models import Invitation
+    invitation = Invitation.objects.get(id=invitation_id)
+    
+    accept_url = f"{settings.FRONTEND_URL}/accept-invitation/{invitation.token}"
+    
+    subject = f'Convite para {invitation.company.name} - Sistema Financeiro'
+    message = f"""
+    Olá,
+    
+    Você foi convidado para trabalhar como {invitation.get_role_display()} na empresa {invitation.company.name}.
+    
+    Clique no link abaixo para aceitar o convite e criar sua senha:
+    
+    {accept_url}
+    
+    Este link expira em 7 dias.
+    
+    Atenciosamente,
+    Sistema Financeiro
+    """
+    
+    send_mail(
+        subject,
+        message,
+        settings.DEFAULT_FROM_EMAIL,
+        [invitation.email],
+        fail_silently=False,
+    )

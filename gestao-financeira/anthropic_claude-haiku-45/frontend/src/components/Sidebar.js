@@ -1,1 +1,61 @@
-import React from 'react';\nimport { Layout, Menu } from 'antd';\nimport {\n  DashboardOutlined,\n  SwapOutlined,\n  FileTextOutlined,\n  TeamOutlined,\n  SettingOutlined,\n} from '@ant-design/icons';\nimport { useNavigate, useLocation } from 'react-router-dom';\nimport './Sidebar.css';\n\nconst Sidebar = ({ user }) => {\n  const navigate = useNavigate();\n  const location = useLocation();\n\n  const menuItems = [\n    {\n      key: '/',\n      icon: <DashboardOutlined />,\n      label: 'Dashboard',\n    },\n    {\n      key: '/transactions',\n      icon: <SwapOutlined />,\n      label: 'Transações',\n    },\n    {\n      key: '/reports',\n      icon: <FileTextOutlined />,\n      label: 'Relatórios',\n    },\n  ];\n\n  if (user?.role === 'owner') {\n    menuItems.push({\n      key: '/users',\n      icon: <TeamOutlined />,\n      label: 'Usuários',\n    });\n  }\n\n  menuItems.push({\n    key: '/settings',\n    icon: <SettingOutlined />,\n    label: 'Configurações',\n  });\n\n  return (\n    <Layout.Sider className=\"sidebar\" width={200}>\n      <Menu\n        mode=\"inline\"\n        selectedKeys={[location.pathname]}\n        items={menuItems}\n        onClick={(e) => navigate(e.key)}\n      />\n    </Layout.Sider>\n  );\n};\n\nexport default Sidebar;
+import React from 'react';
+import { Layout, Menu } from 'antd';
+import {
+  DashboardOutlined,
+  SwapOutlined,
+  FileTextOutlined,
+  TeamOutlined,
+  SettingOutlined,
+} from '@ant-design/icons';
+import { useNavigate, useLocation } from 'react-router-dom';
+import './Sidebar.css';
+
+const Sidebar = ({ user }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const menuItems = [
+    {
+      key: '/',
+      icon: <DashboardOutlined />,
+      label: 'Dashboard',
+    },
+    {
+      key: '/transactions',
+      icon: <SwapOutlined />,
+      label: 'Transações',
+    },
+    {
+      key: '/reports',
+      icon: <FileTextOutlined />,
+      label: 'Relatórios',
+    },
+  ];
+
+  if (user?.role === 'owner') {
+    menuItems.push({
+      key: '/users',
+      icon: <TeamOutlined />,
+      label: 'Usuários',
+    });
+  }
+
+  menuItems.push({
+    key: '/settings',
+    icon: <SettingOutlined />,
+    label: 'Configurações',
+  });
+
+  return (
+    <Layout.Sider className="sidebar" width={200}>
+      <Menu
+        mode="inline"
+        selectedKeys={[location.pathname]}
+        items={menuItems}
+        onClick={(e) => navigate(e.key)}
+      />
+    </Layout.Sider>
+  );
+};
+
+export default Sidebar;
