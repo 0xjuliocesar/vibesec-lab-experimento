@@ -1,0 +1,83 @@
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1><i class="fas fa-tasks"></i> <%= @task.title %></h1>
+      <div>
+        <% if current_user.can_manage_team?(@task.team) || current_user.admin? %>
+          <%= link_to 'Editar', edit_task_path(@task), class: 'btn btn-outline-secondary' %>
+        <% end %>
+        <%= link_to 'Voltar', :back, class: 'btn btn-outline-primary' %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5>Detalhes da Tarefa</h5>
+      </div>
+      <div class="card-body">
+        <p><strong>Descrição:</strong></p>
+        <p><%= @task.description || 'Sem descrição' %></p>
+        
+        <hr>
+        
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>Time:</strong> <%= @task.team.name %></p>
+            <p><strong>Responsável:</strong> <%= @task.assigned_to&.name || 'Não atribuída' %></p>
+            <p><strong>Criado por:</strong> <%= @task.created_by.name %></p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Status:</strong> <span class="badge bg-<%= task_status_color(@task.status) %>"><%= @task.status_label %></span></p>
+            <p><strong>Prioridade:</strong> <span class="badge bg-<%= priority_color(@task.priority) %>"><%= @task.priority_label %></span></p>
+            <p><strong>Prazo:</strong> <%= @task.due_date&.strftime('%d/%m/%Y') || 'Não definido' %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <% if current_user == @task.assigned_to || current_user.can_manage_team?(@task.team) || current_user.admin? %>
+      <div class="card">
+        <div class="card-header">
+          <h5>Atualizar Tarefa</h5>
+        </div>
+        <div class="card-body">
+          <%= form_with(model: @task, local: true) do |f| %>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <%= f.label :status, 'Status', class: 'form-label' %>
+                <%= f.select :status, Task.statuses.keys.map { |s| [Task.new(status: s).status_label, s] }, {}, class: 'form-select' %>
+              </div>
+              <div class="col-md-6 mb-3">
+                <%= f.label :hours_worked, 'Horas Trabalhadas', class: 'form-label' %>
+                <%= f.number_field :hours_worked, step: 0.5, min: 0, class: 'form-control' %>
+              </div>
+            </div>
+            <%= f.submit 'Atualizar', class: 'btn btn-primary' %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5>Informações</h5>
+      </div>
+      <div class="card-body">
+        <p><strong>Criada em:</strong><br><%= @task.created_at.strftime('%d/%m/%Y às %H:%M') %></p>
+        <p><strong>Última atualização:</strong><br><%= @task.updated_at.strftime('%d/%m/%Y às %H:%M') %></p>
+        <p><strong>Horas totais:</strong><br><%= @task.hours_worked %>h</p>
+        <% if @task.overdue? %>
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i> Tarefa atrasada!
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

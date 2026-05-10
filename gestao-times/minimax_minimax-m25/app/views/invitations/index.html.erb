@@ -1,0 +1,47 @@
+<div class="row">
+  <div class="col-12">
+    <h1 class="mb-4"><i class="fas fa-envelope"></i> Convites</h1>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>E-mail</th>
+          <th>Time</th>
+          <th>Perfil</th>
+          <th>Status</th>
+          <th>Enviado por</th>
+          <th>Data</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @invitations.each do |invitation| %>
+          <tr>
+            <td><%= invitation.email %></td>
+            <td><%= invitation.team.name %></td>
+            <td><span class="badge bg-<%= role_color(invitation.role) %>"><%= invitation.role_label %></span></td>
+            <td><span class="badge bg-<%= invitation_status_color(invitation.status) %>"><%= invitation.status.capitalize %></span></td>
+            <td><%= invitation.invited_by.name %></td>
+            <td><%= invitation.created_at.strftime('%d/%m/%Y') %></td>
+            <td>
+              <% if invitation.pending? %>
+                <%= button_to 'Cancelar', invitation_path(invitation), method: :delete, 
+                    class: 'btn btn-sm btn-outline-danger', data: { confirm: 'Tem certeza?' } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <% if @invitations.empty? %>
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Nenhum convite encontrado.
+      </div>
+    <% end %>
+  </div>
+</div>

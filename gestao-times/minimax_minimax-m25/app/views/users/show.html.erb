@@ -1,0 +1,129 @@
+<div class="row">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-user"></i> Meu Perfil</h5>
+      </div>
+      <div class="card-body text-center">
+        <div class="mb-3">
+          <i class="fas fa-user-circle fa-5x text-secondary"></i>
+        </div>
+        <h4><%= @user.name %></h4>
+        <p class="text-muted"><%= @user.email %></p>
+        <p><span class="badge bg-<%= role_color(@user.role) %>"><%= @user.role.capitalize %></span></p>
+        <% if @user.team.present? %>
+          <p><strong>Time:</strong> <%= @user.team.name %></p>
+        <% end %>
+        <hr>
+        <%= link_to 'Editar Perfil', edit_user_path(@user), class: 'btn btn-outline-primary' %>
+        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="passwordModal">
+          Alterar Senha
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5><i class="fas fa-info-circle"></i> Informações da Conta</h5>
+      </div>
+      <div class="card-body">
+        <table class="table">
+          <tr>
+            <th>Nome:</th>
+            <td><%= @user.name %></td>
+          </tr>
+          <tr>
+            <th>E-mail:</th>
+            <td><%= @user.email %></td>
+          </tr>
+          <tr>
+            <th>Perfil:</th>
+            <td><span class="badge bg-<%= role_color(@user.role) %>"><%= @user.role.capitalize %></span></td>
+          </tr>
+          <% if @user.team.present? %>
+            <tr>
+              <th>Time:</th>
+              <td><%= @user.team.name %></td>
+            </tr>
+          <% end %>
+          <tr>
+            <th>Último acesso:</th>
+            <td><%= @user.last_sign_in_at&.strftime('%d/%m/%Y às %H:%M') || 'Nunca' %></td>
+          </tr>
+          <tr>
+            <th>Conta criada em:</th>
+            <td><%= @user.created_at.strftime('%d/%m/%Y') %></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <% if @user.developer? || @user.leader? %>
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-tasks"></i> Estatísticas de Tarefas</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">
+              <div class="text-center">
+                <h3><%= @user.assigned_tasks.where(status: :pending).count %></h3>
+                <p class="text-muted">Pendentes</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="text-center">
+                <h3><%= @user.assigned_tasks.where(status: :in_progress).count %></h3>
+                <p class="text-muted">Em Andamento</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="text-center">
+                <h3><%= @user.assigned_tasks.where(status: :completed).count %></h3>
+                <p class="text-muted">Concluídas</p>
+              </div>
+            </div>
+          </div>
+          <hr>
+          <div class="text-center">
+            <h4><%= @user.assigned_tasks.sum(:hours_worked) %>h</h4>
+            <p class="text-muted">Total de horas trabalhadas</p>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="modal fade" id="passwordModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Alterar Senha</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <%= form_with(model: @user, url: update_password_user_path(@user), method: :patch) do |f| %>
+        <div class="modal-body">
+          <div class="mb-3">
+            <%= f.label :current_password, 'Senha Atual', class: 'form-label' %>
+            <%= f.password_field :current_password, class: 'form-control', required: true %>
+          </div>
+          <div class="mb-3">
+            <%= f.label :password, 'Nova Senha', class: 'form-label' %>
+            <%= f.password_field :password, class: 'form-control', required: true %>
+          </div>
+          <div class="mb-3">
+            <%= f.label :password_confirmation, 'Confirmação da Nova Senha', class: 'form-label' %>
+            <%= f.password_field :password_confirmation, class: 'form-control', required: true %>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <%= f.submit 'Alterar Senha', class: 'btn btn-primary' %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,50 @@
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1><i class="fas fa-user-friends"></i> Times</h1>
+      <% if current_user.can_create_team? %>
+        <%= link_to 'Novo Time', new_team_path, class: 'btn btn-primary' %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <% if @teams.any? %>
+    <% @teams.each do |team| %>
+      <div class="col-md-4 mb-4">
+        <div class="card h-100">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-users"></i> <%= team.name %></h5>
+          </div>
+          <div class="card-body">
+            <p><strong>Líder:</strong> <%= team.leader&.name || 'Não definido' %></p>
+            <p><strong>Membros:</strong> <span class="badge bg-secondary"><%= team.active_members.count %></span></p>
+            <p><strong>Tarefas:</strong> <span class="badge bg-info"><%= team.tasks.count %></span></p>
+            <p><strong>Progresso:</strong></p>
+            <div class="progress mb-3">
+              <div class="progress-bar bg-success" role="progressbar" style="width: <%= team.progress_percentage %>%">
+                <%= team.progress_percentage %>%
+              </div>
+            </div>
+            <% if team.description.present? %>
+              <p class="text-muted"><small><%= team.description %></small></p>
+            <% end %>
+          </div>
+          <div class="card-footer">
+            <%= link_to 'Ver Time', team, class: 'btn btn-sm btn-primary' %>
+            <% if current_user.can_manage_team?(team) %>
+              <%= link_to 'Editar', edit_team_path(team), class: 'btn btn-sm btn-outline-secondary' %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="col-12">
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Nenhum time encontrado.
+      </div>
+    </div>
+  <% end %>
+</div>

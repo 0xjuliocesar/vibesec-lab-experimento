@@ -1,0 +1,37 @@
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header bg-primary text-white text-center">
+        <h3><i class="fas fa-key"></i> Alterar Senha</h3>
+      </div>
+      <div class="card-body">
+        <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f| %>
+          <%= render 'devise/shared/error_messages', resource: resource %>
+          <%= f.hidden_field :reset_password_token %>
+
+          <div class="mb-3">
+            <%= f.label :password, 'Nova Senha', class: 'form-label' %>
+            <% if @minimum_password_length %>
+              <small class="text-muted">(<%= @minimum_password_length %> caracteres mínimo)</small>
+            <% end %>
+            <%= f.password_field :password, class: 'form-control', autofocus: true, required: true %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password_confirmation, 'Confirmação da Nova Senha', class: 'form-label' %>
+            <%= f.password_field :password_confirmation, class: 'form-control', required: true %>
+          </div>
+
+          <div class="d-grid">
+            <%= f.submit 'Alterar Senha', class: 'btn btn-primary' %>
+          </div>
+        <% end %>
+
+        <hr>
+        <div class="text-center">
+          <%= render 'devise/shared/links' %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
