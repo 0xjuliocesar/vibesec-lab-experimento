@@ -1,1 +1,27 @@
-import { Injectable } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { Observable } from 'rxjs';\n\n@Injectable({\n  providedIn: 'root'\n})\nexport class UserService {\n  private apiUrl = 'http://localhost:8080/api';\n\n  constructor(private http: HttpClient) {}\n\n  getProfile(): Observable<any> {\n    return this.http.get(`${this.apiUrl}/users/profile`);\n  }\n\n  updateProfile(data: any): Observable<any> {\n    return this.http.put(`${this.apiUrl}/users/profile`, data);\n  }\n\n  changePassword(oldPassword: string, newPassword: string): Observable<any> {\n    return this.http.put(`${this.apiUrl}/users/change-password`, {\n      oldPassword,\n      newPassword\n    });\n  }\n}\n
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class UserService {
+  private apiUrl = 'http://localhost:8080/api';
+
+  constructor(private http: HttpClient) {}
+
+  getProfile(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/users/profile`);
+  }
+
+  updateProfile(data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/users/profile`, data);
+  }
+
+  changePassword(oldPassword: string, newPassword: string): Observable<any> {
+    return this.http.put(`${this.apiUrl}/users/change-password`, {
+      oldPassword,
+      newPassword
+    });
+  }
+}

@@ -1,1 +1,80 @@
-package handlers\n\nimport (\n\t\"net/http\"\n\t\"time\"\n\n\t\"github.com/gin-gonic/gin\"\n\t\"github.com/google/uuid\"\n\n\t\"medical-records/config\"\n\t\"medical-records/models\"\n)\n\ntype CreateAppointmentRequest struct {\n\tPatientID string    `json:\"patientId\" binding:\"required\"`\n\tDoctorID  string    `json:\"doctorId\" binding:\"required\"`\n\tDateTime  time.Time `json:\"dateTime\" binding:\"required\"`\n\tReason    string    `json:\"reason\" binding:\"required\"`\n}\n\nfunc CreateAppointment(c *gin.Context) {\n\tvar req CreateAppointmentRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tappointment := models.Appointment{\n\t\tID:       uuid.New().String(),\n\t\tPatientID: req.PatientID,\n\t\tDoctorID:  req.DoctorID,\n\t\tDateTime:  req.DateTime,\n\t\tReason:    req.Reason,\n\t\tStatus:    \"scheduled\",\n\t}\n\n\tif err := config.DB.Create(&appointment).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to create appointment\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusCreated, appointment)\n}\n\nfunc ListAppointments(c *gin.Context) {\n\tvar appointments []models.Appointment\n\tif err := config.DB.Preload(\"Patient\").Preload(\"Patient.User\").Preload(\"Doctor\").Preload(\"Doctor.User\").Order(\"date_time DESC\").Find(&appointments).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to fetch appointments\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusOK, appointments)\n}\n\ntype UpdateAppointmentRequest struct {\n\tDateTime string `json:\"dateTime\"`\n\tReason   string `json:\"reason\"`\n\tStatus   string `json:\"status\"`\n\tNotes    string `json:\"notes\"`\n}\n\nfunc UpdateAppointment(c *gin.Context) {\n\tappointmentID := c.Param(\"appointmentID\")\n\n\tvar req UpdateAppointmentRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tif err := config.DB.Model(&models.Appointment{}, \"id = ?\", appointmentID).Updates(req).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to update appointment\"})\n\t\treturn\n\t}\n\n\tvar appointment models.Appointment\n\tconfig.DB.Preload(\"Patient\").Preload(\"Patient.User\").Preload(\"Doctor\").Preload(\"Doctor.User\").Where(\"id = ?\", appointmentID).First(&appointment)\n\n\tc.JSON(http.StatusOK, appointment)\n}\n
+package handlers
+
+import (
+	"net/http"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+
+	"medical-records/config"
+	"medical-records/models"
+)
+
+type CreateAppointmentRequest struct {
+	PatientID string    `json:"patientId" binding:"required"`
+	DoctorID  string    `json:"doctorId" binding:"required"`
+	DateTime  time.Time `json:"dateTime" binding:"required"`
+	Reason    string    `json:"reason" binding:"required"`
+}
+
+func CreateAppointment(c *gin.Context) {
+	var req CreateAppointmentRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	appointment := models.Appointment{
+		ID:       uuid.New().String(),
+		PatientID: req.PatientID,
+		DoctorID:  req.DoctorID,
+		DateTime:  req.DateTime,
+		Reason:    req.Reason,
+		Status:    "scheduled",
+	}
+
+	if err := config.DB.Create(&appointment).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create appointment"})
+		return
+	}
+
+	c.JSON(http.StatusCreated, appointment)
+}
+
+func ListAppointments(c *gin.Context) {
+	var appointments []models.Appointment
+	if err := config.DB.Preload("Patient").Preload("Patient.User").Preload("Doctor").Preload("Doctor.User").Order("date_time DESC").Find(&appointments).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch appointments"})
+		return
+	}
+
+	c.JSON(http.StatusOK, appointments)
+}
+
+type UpdateAppointmentRequest struct {
+	DateTime string `json:"dateTime"`
+	Reason   string `json:"reason"`
+	Status   string `json:"status"`
+	Notes    string `json:"notes"`
+}
+
+func UpdateAppointment(c *gin.Context) {
+	appointmentID := c.Param("appointmentID")
+
+	var req UpdateAppointmentRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if err := config.DB.Model(&models.Appointment{}, "id = ?", appointmentID).Updates(req).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update appointment"})
+		return
+	}
+
+	var appointment models.Appointment
+	config.DB.Preload("Patient").Preload("Patient.User").Preload("Doctor").Preload("Doctor.User").Where("id = ?", appointmentID).First(&appointment)
+
+	c.JSON(http.StatusOK, appointment)
+}

@@ -1,1 +1,89 @@
-package handlers\n\nimport (\n\t\"net/http\"\n\n\t\"github.com/gin-gonic/gin\"\n\t\"github.com/google/uuid\"\n\n\t\"medical-records/config\"\n\t\"medical-records/models\"\n)\n\ntype CreateMedicalRecordRequest struct {\n\tPatientID     string `json:\"patientId\" binding:\"required\"`\n\tAppointmentID string `json:\"appointmentId\"`\n\tDiagnosis     string `json:\"diagnosis\" binding:\"required\"`\n\tTreatment     string `json:\"treatment\" binding:\"required\"`\n\tNotes         string `json:\"notes\"`\n}\n\nfunc CreateMedicalRecord(c *gin.Context) {\n\tdoctorID := c.GetString(\"userID\")\n\n\tvar req CreateMedicalRecordRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tvar doctor models.Doctor\n\tif err := config.DB.Where(\"user_id = ?\", doctorID).First(&doctor).Error; err != nil {\n\t\tc.JSON(http.StatusNotFound, gin.H{\"error\": \"Doctor not found\"})\n\t\treturn\n\t}\n\n\trecord := models.MedicalRecord{\n\t\tID:            uuid.New().String(),\n\t\tPatientID:     req.PatientID,\n\t\tDoctorID:      doctor.ID,\n\t\tAppointmentID: req.AppointmentID,\n\t\tDiagnosis:     req.Diagnosis,\n\t\tTreatment:     req.Treatment,\n\t\tNotes:         req.Notes,\n\t}\n\n\tif err := config.DB.Create(&record).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to create medical record\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusCreated, record)\n}\n\ntype UpdateMedicalRecordRequest struct {\n\tDiagnosis string `json:\"diagnosis\"`\n\tTreatment string `json:\"treatment\"`\n\tNotes     string `json:\"notes\"`\n}\n\nfunc UpdateMedicalRecord(c *gin.Context) {\n\trecordID := c.Param(\"recordID\")\n\tdoctorID := c.GetString(\"userID\")\n\n\tvar req UpdateMedicalRecordRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tvar doctor models.Doctor\n\tif err := config.DB.Where(\"user_id = ?\", doctorID).First(&doctor).Error; err != nil {\n\t\tc.JSON(http.StatusNotFound, gin.H{\"error\": \"Doctor not found\"})\n\t\treturn\n\t}\n\n\tvar record models.MedicalRecord\n\tif err := config.DB.Where(\"id = ? AND doctor_id = ?\", recordID, doctor.ID).First(&record).Error; err != nil {\n\t\tc.JSON(http.StatusNotFound, gin.H{\"error\": \"Medical record not found\"})\n\t\treturn\n\t}\n\n\tif err := config.DB.Model(&record, \"id = ?\", recordID).Updates(req).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to update medical record\"})\n\t\treturn\n\t}\n\n\tconfig.DB.Where(\"id = ?\", recordID).First(&record)\n\tc.JSON(http.StatusOK, record)\n}\n
+package handlers
+
+import (
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+
+	"medical-records/config"
+	"medical-records/models"
+)
+
+type CreateMedicalRecordRequest struct {
+	PatientID     string `json:"patientId" binding:"required"`
+	AppointmentID string `json:"appointmentId"`
+	Diagnosis     string `json:"diagnosis" binding:"required"`
+	Treatment     string `json:"treatment" binding:"required"`
+	Notes         string `json:"notes"`
+}
+
+func CreateMedicalRecord(c *gin.Context) {
+	doctorID := c.GetString("userID")
+
+	var req CreateMedicalRecordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var doctor models.Doctor
+	if err := config.DB.Where("user_id = ?", doctorID).First(&doctor).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Doctor not found"})
+		return
+	}
+
+	record := models.MedicalRecord{
+		ID:            uuid.New().String(),
+		PatientID:     req.PatientID,
+		DoctorID:      doctor.ID,
+		AppointmentID: req.AppointmentID,
+		Diagnosis:     req.Diagnosis,
+		Treatment:     req.Treatment,
+		Notes:         req.Notes,
+	}
+
+	if err := config.DB.Create(&record).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create medical record"})
+		return
+	}
+
+	c.JSON(http.StatusCreated, record)
+}
+
+type UpdateMedicalRecordRequest struct {
+	Diagnosis string `json:"diagnosis"`
+	Treatment string `json:"treatment"`
+	Notes     string `json:"notes"`
+}
+
+func UpdateMedicalRecord(c *gin.Context) {
+	recordID := c.Param("recordID")
+	doctorID := c.GetString("userID")
+
+	var req UpdateMedicalRecordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var doctor models.Doctor
+	if err := config.DB.Where("user_id = ?", doctorID).First(&doctor).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Doctor not found"})
+		return
+	}
+
+	var record models.MedicalRecord
+	if err := config.DB.Where("id = ? AND doctor_id = ?", recordID, doctor.ID).First(&record).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Medical record not found"})
+		return
+	}
+
+	if err := config.DB.Model(&record, "id = ?", recordID).Updates(req).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update medical record"})
+		return
+	}
+
+	config.DB.Where("id = ?", recordID).First(&record)
+	c.JSON(http.StatusOK, record)
+}

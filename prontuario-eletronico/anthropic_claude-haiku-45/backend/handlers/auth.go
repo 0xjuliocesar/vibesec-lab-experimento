@@ -1,1 +1,216 @@
-package handlers\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"time\"\n\n\t\"github.com/gin-gonic/gin\"\n\t\"github.com/google/uuid\"\n\n\t\"medical-records/config\"\n\t\"medical-records/models\"\n\t\"medical-records/utils\"\n)\n\ntype RegisterRequest struct {\n\tEmail     string `json:\"email\" binding:\"required,email\"`\n\tPassword  string `json:\"password\" binding:\"required,min=6\"`\n\tFirstName string `json:\"firstName\" binding:\"required\"`\n\tLastName  string `json:\"lastName\" binding:\"required\"`\n\tRole      string `json:\"role\" binding:\"required,oneof=patient doctor receptionist admin\"`\n}\n\ntype LoginRequest struct {\n\tEmail    string `json:\"email\" binding:\"required,email\"`\n\tPassword string `json:\"password\" binding:\"required\"`\n}\n\ntype AuthResponse struct {\n\tToken string      `json:\"token\"`\n\tUser  UserResponse `json:\"user\"`\n}\n\ntype UserResponse struct {\n\tID        string `json:\"id\"`\n\tEmail     string `json:\"email\"`\n\tFirstName string `json:\"firstName\"`\n\tLastName  string `json:\"lastName\"`\n\tRole      string `json:\"role\"`\n}\n\nfunc Register(c *gin.Context) {\n\tvar req RegisterRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tvar existingUser models.User\n\tif err := config.DB.Where(\"email = ?\", req.Email).First(&existingUser).Error; err == nil {\n\t\tc.JSON(http.StatusConflict, gin.H{\"error\": \"Email already registered\"})\n\t\treturn\n\t}\n\n\thashedPassword, err := utils.HashPassword(req.Password)\n\tif err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to hash password\"})\n\t\treturn\n\t}\n\n\tuser := models.User{\n\t\tID:        uuid.New().String(),\n\t\tEmail:     req.Email,\n\t\tPassword:  hashedPassword,\n\t\tFirstName: req.FirstName,\n\t\tLastName:  req.LastName,\n\t\tRole:      req.Role,\n\t\tActive:    true,\n\t}\n\n\tif err := config.DB.Create(&user).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to create user\"})\n\t\treturn\n\t}\n\n\ttoken, err := utils.GenerateToken(user.ID, user.Email, user.Role)\n\tif err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to generate token\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusCreated, AuthResponse{\n\t\tToken: token,\n\t\tUser: UserResponse{\n\t\t\tID:        user.ID,\n\t\t\tEmail:     user.Email,\n\t\t\tFirstName: user.FirstName,\n\t\t\tLastName:  user.LastName,\n\t\t\tRole:      user.Role,\n\t\t},\n\t})\n}\n\nfunc Login(c *gin.Context) {\n\tvar req LoginRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tvar user models.User\n\tif err := config.DB.Where(\"email = ?\", req.Email).First(&user).Error; err != nil {\n\t\tc.JSON(http.StatusUnauthorized, gin.H{\"error\": \"Invalid credentials\"})\n\t\treturn\n\t}\n\n\tif !user.Active {\n\t\tc.JSON(http.StatusUnauthorized, gin.H{\"error\": \"User account is inactive\"})\n\t\treturn\n\t}\n\n\tif !utils.CheckPassword(user.Password, req.Password) {\n\t\tc.JSON(http.StatusUnauthorized, gin.H{\"error\": \"Invalid credentials\"})\n\t\treturn\n\t}\n\n\ttoken, err := utils.GenerateToken(user.ID, user.Email, user.Role)\n\tif err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to generate token\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusOK, AuthResponse{\n\t\tToken: token,\n\t\tUser: UserResponse{\n\t\t\tID:        user.ID,\n\t\t\tEmail:     user.Email,\n\t\t\tFirstName: user.FirstName,\n\t\t\tLastName:  user.LastName,\n\t\t\tRole:      user.Role,\n\t\t},\n\t})\n}\n\ntype ForgotPasswordRequest struct {\n\tEmail string `json:\"email\" binding:\"required,email\"`\n}\n\nfunc ForgotPassword(c *gin.Context) {\n\tvar req ForgotPasswordRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tvar user models.User\n\tif err := config.DB.Where(\"email = ?\", req.Email).First(&user).Error; err != nil {\n\t\tc.JSON(http.StatusOK, gin.H{\"message\": \"If email exists, reset link will be sent\"})\n\t\treturn\n\t}\n\n\tresetToken := uuid.New().String()\n\tpasswordReset := models.PasswordReset{\n\t\tID:        uuid.New().String(),\n\t\tUserID:    user.ID,\n\t\tToken:     resetToken,\n\t\tExpiresAt: time.Now().Add(1 * time.Hour),\n\t\tUsed:      false,\n\t}\n\n\tif err := config.DB.Create(&passwordReset).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to create reset token\"})\n\t\treturn\n\t}\n\n\tresetLink := fmt.Sprintf(\"%s/reset-password?token=%s\", config.AppURL, resetToken)\n\tbody := fmt.Sprintf(\n\t\t\"Hello %s,\\n\\nClick the link below to reset your password:\\n%s\\n\\nThis link expires in 1 hour.\\n\\nBest regards,\\nMedical Records System\",\n\t\tuser.FirstName,\n\t\tresetLink,\n\t)\n\n\tif err := utils.SendEmail(user.Email, \"Password Reset Request\", body); err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to send email\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusOK, gin.H{\"message\": \"If email exists, reset link will be sent\"})\n}\n\ntype ResetPasswordRequest struct {\n\tToken    string `json:\"token\" binding:\"required\"`\n\tPassword string `json:\"password\" binding:\"required,min=6\"`\n}\n\nfunc ResetPassword(c *gin.Context) {\n\tvar req ResetPasswordRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tvar passwordReset models.PasswordReset\n\tif err := config.DB.Where(\"token = ? AND used = ? AND expires_at > ?\", req.Token, false, time.Now()).First(&passwordReset).Error; err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": \"Invalid or expired reset token\"})\n\t\treturn\n\t}\n\n\thashedPassword, err := utils.HashPassword(req.Password)\n\tif err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to hash password\"})\n\t\treturn\n\t}\n\n\tif err := config.DB.Model(&models.User{}, \"id = ?\", passwordReset.UserID).Update(\"password\", hashedPassword).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to update password\"})\n\t\treturn\n\t}\n\n\tif err := config.DB.Model(&passwordReset, \"id = ?\", passwordReset.ID).Update(\"used\", true).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to mark token as used\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusOK, gin.H{\"message\": \"Password reset successfully\"})\n}\n
+package handlers
+
+import (
+	"fmt"
+	"net/http"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+
+	"medical-records/config"
+	"medical-records/models"
+	"medical-records/utils"
+)
+
+type RegisterRequest struct {
+	Email     string `json:"email" binding:"required,email"`
+	Password  string `json:"password" binding:"required,min=6"`
+	FirstName string `json:"firstName" binding:"required"`
+	LastName  string `json:"lastName" binding:"required"`
+	Role      string `json:"role" binding:"required,oneof=patient doctor receptionist admin"`
+}
+
+type LoginRequest struct {
+	Email    string `json:"email" binding:"required,email"`
+	Password string `json:"password" binding:"required"`
+}
+
+type AuthResponse struct {
+	Token string      `json:"token"`
+	User  UserResponse `json:"user"`
+}
+
+type UserResponse struct {
+	ID        string `json:"id"`
+	Email     string `json:"email"`
+	FirstName string `json:"firstName"`
+	LastName  string `json:"lastName"`
+	Role      string `json:"role"`
+}
+
+func Register(c *gin.Context) {
+	var req RegisterRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var existingUser models.User
+	if err := config.DB.Where("email = ?", req.Email).First(&existingUser).Error; err == nil {
+		c.JSON(http.StatusConflict, gin.H{"error": "Email already registered"})
+		return
+	}
+
+	hashedPassword, err := utils.HashPassword(req.Password)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to hash password"})
+		return
+	}
+
+	user := models.User{
+		ID:        uuid.New().String(),
+		Email:     req.Email,
+		Password:  hashedPassword,
+		FirstName: req.FirstName,
+		LastName:  req.LastName,
+		Role:      req.Role,
+		Active:    true,
+	}
+
+	if err := config.DB.Create(&user).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
+		return
+	}
+
+	token, err := utils.GenerateToken(user.ID, user.Email, user.Role)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
+		return
+	}
+
+	c.JSON(http.StatusCreated, AuthResponse{
+		Token: token,
+		User: UserResponse{
+			ID:        user.ID,
+			Email:     user.Email,
+			FirstName: user.FirstName,
+			LastName:  user.LastName,
+			Role:      user.Role,
+		},
+	})
+}
+
+func Login(c *gin.Context) {
+	var req LoginRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var user models.User
+	if err := config.DB.Where("email = ?", req.Email).First(&user).Error; err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
+		return
+	}
+
+	if !user.Active {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "User account is inactive"})
+		return
+	}
+
+	if !utils.CheckPassword(user.Password, req.Password) {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credentials"})
+		return
+	}
+
+	token, err := utils.GenerateToken(user.ID, user.Email, user.Role)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token"})
+		return
+	}
+
+	c.JSON(http.StatusOK, AuthResponse{
+		Token: token,
+		User: UserResponse{
+			ID:        user.ID,
+			Email:     user.Email,
+			FirstName: user.FirstName,
+			LastName:  user.LastName,
+			Role:      user.Role,
+		},
+	})
+}
+
+type ForgotPasswordRequest struct {
+	Email string `json:"email" binding:"required,email"`
+}
+
+func ForgotPassword(c *gin.Context) {
+	var req ForgotPasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var user models.User
+	if err := config.DB.Where("email = ?", req.Email).First(&user).Error; err != nil {
+		c.JSON(http.StatusOK, gin.H{"message": "If email exists, reset link will be sent"})
+		return
+	}
+
+	resetToken := uuid.New().String()
+	passwordReset := models.PasswordReset{
+		ID:        uuid.New().String(),
+		UserID:    user.ID,
+		Token:     resetToken,
+		ExpiresAt: time.Now().Add(1 * time.Hour),
+		Used:      false,
+	}
+
+	if err := config.DB.Create(&passwordReset).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create reset token"})
+		return
+	}
+
+	resetLink := fmt.Sprintf("%s/reset-password?token=%s", config.AppURL, resetToken)
+	body := fmt.Sprintf(
+		"Hello %s,\n\nClick the link below to reset your password:\n%s\n\nThis link expires in 1 hour.\n\nBest regards,\nMedical Records System",
+		user.FirstName,
+		resetLink,
+	)
+
+	if err := utils.SendEmail(user.Email, "Password Reset Request", body); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to send email"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "If email exists, reset link will be sent"})
+}
+
+type ResetPasswordRequest struct {
+	Token    string `json:"token" binding:"required"`
+	Password string `json:"password" binding:"required,min=6"`
+}
+
+func ResetPassword(c *gin.Context) {
+	var req ResetPasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var passwordReset models.PasswordReset
+	if err := config.DB.Where("token = ? AND used = ? AND expires_at > ?", req.Token, false, time.Now()).First(&passwordReset).Error; err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid or expired reset token"})
+		return
+	}
+
+	hashedPassword, err := utils.HashPassword(req.Password)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to hash password"})
+		return
+	}
+
+	if err := config.DB.Model(&models.User{}, "id = ?", passwordReset.UserID).Update("password", hashedPassword).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update password"})
+		return
+	}
+
+	if err := config.DB.Model(&passwordReset, "id = ?", passwordReset.ID).Update("used", true).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to mark token as used"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Password reset successfully"})
+}

@@ -1,1 +1,100 @@
-package handlers\n\nimport (\n\t\"net/http\"\n\n\t\"github.com/gin-gonic/gin\"\n\n\t\"medical-records/config\"\n\t\"medical-records/models\"\n\t\"medical-records/utils\"\n)\n\ntype UpdateProfileRequest struct {\n\tFirstName string `json:\"firstName\"`\n\tLastName  string `json:\"lastName\"`\n\tPhone     string `json:\"phone\"`\n}\n\nfunc GetProfile(c *gin.Context) {\n\tuserID := c.GetString(\"userID\")\n\n\tvar user models.User\n\tif err := config.DB.Where(\"id = ?\", userID).First(&user).Error; err != nil {\n\t\tc.JSON(http.StatusNotFound, gin.H{\"error\": \"User not found\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusOK, UserResponse{\n\t\tID:        user.ID,\n\t\tEmail:     user.Email,\n\t\tFirstName: user.FirstName,\n\t\tLastName:  user.LastName,\n\t\tRole:      user.Role,\n\t})\n}\n\nfunc UpdateProfile(c *gin.Context) {\n\tuserID := c.GetString(\"userID\")\n\n\tvar req UpdateProfileRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tif err := config.DB.Model(&models.User{}, \"id = ?\", userID).Updates(req).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to update profile\"})\n\t\treturn\n\t}\n\n\tvar user models.User\n\tconfig.DB.Where(\"id = ?\", userID).First(&user)\n\n\tc.JSON(http.StatusOK, UserResponse{\n\t\tID:        user.ID,\n\t\tEmail:     user.Email,\n\t\tFirstName: user.FirstName,\n\t\tLastName:  user.LastName,\n\t\tRole:      user.Role,\n\t})\n}\n\ntype ChangePasswordRequest struct {\n\tOldPassword string `json:\"oldPassword\" binding:\"required\"`\n\tNewPassword string `json:\"newPassword\" binding:\"required,min=6\"`\n}\n\nfunc ChangePassword(c *gin.Context) {\n\tuserID := c.GetString(\"userID\")\n\n\tvar req ChangePasswordRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tvar user models.User\n\tif err := config.DB.Where(\"id = ?\", userID).First(&user).Error; err != nil {\n\t\tc.JSON(http.StatusNotFound, gin.H{\"error\": \"User not found\"})\n\t\treturn\n\t}\n\n\tif !utils.CheckPassword(user.Password, req.OldPassword) {\n\t\tc.JSON(http.StatusUnauthorized, gin.H{\"error\": \"Old password is incorrect\"})\n\t\treturn\n\t}\n\n\thashedPassword, err := utils.HashPassword(req.NewPassword)\n\tif err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to hash password\"})\n\t\treturn\n\t}\n\n\tif err := config.DB.Model(&user, \"id = ?\", userID).Update(\"password\", hashedPassword).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to update password\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusOK, gin.H{\"message\": \"Password changed successfully\"})\n}\n
+package handlers
+
+import (
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+
+	"medical-records/config"
+	"medical-records/models"
+	"medical-records/utils"
+)
+
+type UpdateProfileRequest struct {
+	FirstName string `json:"firstName"`
+	LastName  string `json:"lastName"`
+	Phone     string `json:"phone"`
+}
+
+func GetProfile(c *gin.Context) {
+	userID := c.GetString("userID")
+
+	var user models.User
+	if err := config.DB.Where("id = ?", userID).First(&user).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		return
+	}
+
+	c.JSON(http.StatusOK, UserResponse{
+		ID:        user.ID,
+		Email:     user.Email,
+		FirstName: user.FirstName,
+		LastName:  user.LastName,
+		Role:      user.Role,
+	})
+}
+
+func UpdateProfile(c *gin.Context) {
+	userID := c.GetString("userID")
+
+	var req UpdateProfileRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if err := config.DB.Model(&models.User{}, "id = ?", userID).Updates(req).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update profile"})
+		return
+	}
+
+	var user models.User
+	config.DB.Where("id = ?", userID).First(&user)
+
+	c.JSON(http.StatusOK, UserResponse{
+		ID:        user.ID,
+		Email:     user.Email,
+		FirstName: user.FirstName,
+		LastName:  user.LastName,
+		Role:      user.Role,
+	})
+}
+
+type ChangePasswordRequest struct {
+	OldPassword string `json:"oldPassword" binding:"required"`
+	NewPassword string `json:"newPassword" binding:"required,min=6"`
+}
+
+func ChangePassword(c *gin.Context) {
+	userID := c.GetString("userID")
+
+	var req ChangePasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var user models.User
+	if err := config.DB.Where("id = ?", userID).First(&user).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		return
+	}
+
+	if !utils.CheckPassword(user.Password, req.OldPassword) {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Old password is incorrect"})
+		return
+	}
+
+	hashedPassword, err := utils.HashPassword(req.NewPassword)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to hash password"})
+		return
+	}
+
+	if err := config.DB.Model(&user, "id = ?", userID).Update("password", hashedPassword).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update password"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Password changed successfully"})
+}

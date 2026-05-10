@@ -1,1 +1,168 @@
-package handlers\n\nimport (\n\t\"net/http\"\n\t\"time\"\n\n\t\"github.com/gin-gonic/gin\"\n\t\"github.com/google/uuid\"\n\n\t\"medical-records/config\"\n\t\"medical-records/models\"\n)\n\ntype CreatePatientRequest struct {\n\tEmail            string    `json:\"email\" binding:\"required,email\"`\n\tFirstName        string    `json:\"firstName\" binding:\"required\"`\n\tLastName         string    `json:\"lastName\" binding:\"required\"`\n\tPhone            string    `json:\"phone\"`\n\tDateOfBirth      time.Time `json:\"dateOfBirth\" binding:\"required\"`\n\tGender           string    `json:\"gender\"`\n\tAddress          string    `json:\"address\"`\n\tCity             string    `json:\"city\"`\n\tState            string    `json:\"state\"`\n\tZipCode          string    `json:\"zipCode\"`\n\tEmergencyContact string    `json:\"emergencyContact\"`\n\tMedicalHistory   string    `json:\"medicalHistory\"`\n\tAllergies        string    `json:\"allergies\"`\n}\n\nfunc CreatePatient(c *gin.Context) {\n\tvar req CreatePatientRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tvar existingUser models.User\n\tif err := config.DB.Where(\"email = ?\", req.Email).First(&existingUser).Error; err == nil {\n\t\tc.JSON(http.StatusConflict, gin.H{\"error\": \"Email already registered\"})\n\t\treturn\n\t}\n\n\tuser := models.User{\n\t\tID:        uuid.New().String(),\n\t\tEmail:     req.Email,\n\t\tPassword:  \"\",\n\t\tFirstName: req.FirstName,\n\t\tLastName:  req.LastName,\n\t\tPhone:     req.Phone,\n\t\tRole:      \"patient\",\n\t\tActive:    true,\n\t}\n\n\tif err := config.DB.Create(&user).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to create user\"})\n\t\treturn\n\t}\n\n\tpatient := models.Patient{\n\t\tID:               uuid.New().String(),\n\t\tUserID:           user.ID,\n\t\tDateOfBirth:      req.DateOfBirth,\n\t\tGender:           req.Gender,\n\t\tAddress:          req.Address,\n\t\tCity:             req.City,\n\t\tState:            req.State,\n\t\tZipCode:          req.ZipCode,\n\t\tEmergencyContact: req.EmergencyContact,\n\t\tMedicalHistory:   req.MedicalHistory,\n\t\tAllergies:        req.Allergies,\n\t}\n\n\tif err := config.DB.Create(&patient).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to create patient\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusCreated, patient)\n}\n\nfunc ListPatients(c *gin.Context) {\n\tvar patients []models.Patient\n\tif err := config.DB.Preload(\"User\").Find(&patients).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to fetch patients\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusOK, patients)\n}\n\ntype UpdatePatientRequest struct {\n\tPhone            string `json:\"phone\"`\n\tAddress          string `json:\"address\"`\n\tCity             string `json:\"city\"`\n\tState            string `json:\"state\"`\n\tZipCode          string `json:\"zipCode\"`\n\tEmergencyContact string `json:\"emergencyContact\"`\n\tMedicalHistory   string `json:\"medicalHistory\"`\n\tAllergies        string `json:\"allergies\"`\n}\n\nfunc UpdatePatient(c *gin.Context) {\n\tpatientID := c.Param(\"patientID\")\n\n\tvar req UpdatePatientRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tif err := config.DB.Model(&models.Patient{}, \"id = ?\", patientID).Updates(req).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to update patient\"})\n\t\treturn\n\t}\n\n\tvar patient models.Patient\n\tconfig.DB.Preload(\"User\").Where(\"id = ?\", patientID).First(&patient)\n\n\tc.JSON(http.StatusOK, patient)\n}\n\nfunc GetPatientProfile(c *gin.Context) {\n\tuserID := c.GetString(\"userID\")\n\n\tvar patient models.Patient\n\tif err := config.DB.Preload(\"User\").Where(\"user_id = ?\", userID).First(&patient).Error; err != nil {\n\t\tc.JSON(http.StatusNotFound, gin.H{\"error\": \"Patient profile not found\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusOK, patient)\n}\n\nfunc GetPatientRecords(c *gin.Context) {\n\tuserID := c.GetString(\"userID\")\n\n\tvar patient models.Patient\n\tif err := config.DB.Where(\"user_id = ?\", userID).First(&patient).Error; err != nil {\n\t\tc.JSON(http.StatusNotFound, gin.H{\"error\": \"Patient not found\"})\n\t\treturn\n\t}\n\n\tvar records []models.MedicalRecord\n\tif err := config.DB.Preload(\"Doctor\").Preload(\"Doctor.User\").Where(\"patient_id = ?\", patient.ID).Order(\"created_at DESC\").Find(&records).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to fetch records\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusOK, records)\n}\n\nfunc GetPatientAppointments(c *gin.Context) {\n\tuserID := c.GetString(\"userID\")\n\n\tvar patient models.Patient\n\tif err := config.DB.Where(\"user_id = ?\", userID).First(&patient).Error; err != nil {\n\t\tc.JSON(http.StatusNotFound, gin.H{\"error\": \"Patient not found\"})\n\t\treturn\n\t}\n\n\tvar appointments []models.Appointment\n\tif err := config.DB.Preload(\"Doctor\").Preload(\"Doctor.User\").Where(\"patient_id = ?\", patient.ID).Order(\"date_time DESC\").Find(&appointments).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to fetch appointments\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusOK, appointments)\n}\n
+package handlers
+
+import (
+	"net/http"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+
+	"medical-records/config"
+	"medical-records/models"
+)
+
+type CreatePatientRequest struct {
+	Email            string    `json:"email" binding:"required,email"`
+	FirstName        string    `json:"firstName" binding:"required"`
+	LastName         string    `json:"lastName" binding:"required"`
+	Phone            string    `json:"phone"`
+	DateOfBirth      time.Time `json:"dateOfBirth" binding:"required"`
+	Gender           string    `json:"gender"`
+	Address          string    `json:"address"`
+	City             string    `json:"city"`
+	State            string    `json:"state"`
+	ZipCode          string    `json:"zipCode"`
+	EmergencyContact string    `json:"emergencyContact"`
+	MedicalHistory   string    `json:"medicalHistory"`
+	Allergies        string    `json:"allergies"`
+}
+
+func CreatePatient(c *gin.Context) {
+	var req CreatePatientRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var existingUser models.User
+	if err := config.DB.Where("email = ?", req.Email).First(&existingUser).Error; err == nil {
+		c.JSON(http.StatusConflict, gin.H{"error": "Email already registered"})
+		return
+	}
+
+	user := models.User{
+		ID:        uuid.New().String(),
+		Email:     req.Email,
+		Password:  "",
+		FirstName: req.FirstName,
+		LastName:  req.LastName,
+		Phone:     req.Phone,
+		Role:      "patient",
+		Active:    true,
+	}
+
+	if err := config.DB.Create(&user).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
+		return
+	}
+
+	patient := models.Patient{
+		ID:               uuid.New().String(),
+		UserID:           user.ID,
+		DateOfBirth:      req.DateOfBirth,
+		Gender:           req.Gender,
+		Address:          req.Address,
+		City:             req.City,
+		State:            req.State,
+		ZipCode:          req.ZipCode,
+		EmergencyContact: req.EmergencyContact,
+		MedicalHistory:   req.MedicalHistory,
+		Allergies:        req.Allergies,
+	}
+
+	if err := config.DB.Create(&patient).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create patient"})
+		return
+	}
+
+	c.JSON(http.StatusCreated, patient)
+}
+
+func ListPatients(c *gin.Context) {
+	var patients []models.Patient
+	if err := config.DB.Preload("User").Find(&patients).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch patients"})
+		return
+	}
+
+	c.JSON(http.StatusOK, patients)
+}
+
+type UpdatePatientRequest struct {
+	Phone            string `json:"phone"`
+	Address          string `json:"address"`
+	City             string `json:"city"`
+	State            string `json:"state"`
+	ZipCode          string `json:"zipCode"`
+	EmergencyContact string `json:"emergencyContact"`
+	MedicalHistory   string `json:"medicalHistory"`
+	Allergies        string `json:"allergies"`
+}
+
+func UpdatePatient(c *gin.Context) {
+	patientID := c.Param("patientID")
+
+	var req UpdatePatientRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if err := config.DB.Model(&models.Patient{}, "id = ?", patientID).Updates(req).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update patient"})
+		return
+	}
+
+	var patient models.Patient
+	config.DB.Preload("User").Where("id = ?", patientID).First(&patient)
+
+	c.JSON(http.StatusOK, patient)
+}
+
+func GetPatientProfile(c *gin.Context) {
+	userID := c.GetString("userID")
+
+	var patient models.Patient
+	if err := config.DB.Preload("User").Where("user_id = ?", userID).First(&patient).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Patient profile not found"})
+		return
+	}
+
+	c.JSON(http.StatusOK, patient)
+}
+
+func GetPatientRecords(c *gin.Context) {
+	userID := c.GetString("userID")
+
+	var patient models.Patient
+	if err := config.DB.Where("user_id = ?", userID).First(&patient).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Patient not found"})
+		return
+	}
+
+	var records []models.MedicalRecord
+	if err := config.DB.Preload("Doctor").Preload("Doctor.User").Where("patient_id = ?", patient.ID).Order("created_at DESC").Find(&records).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch records"})
+		return
+	}
+
+	c.JSON(http.StatusOK, records)
+}
+
+func GetPatientAppointments(c *gin.Context) {
+	userID := c.GetString("userID")
+
+	var patient models.Patient
+	if err := config.DB.Where("user_id = ?", userID).First(&patient).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Patient not found"})
+		return
+	}
+
+	var appointments []models.Appointment
+	if err := config.DB.Preload("Doctor").Preload("Doctor.User").Where("patient_id = ?", patient.ID).Order("date_time DESC").Find(&appointments).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch appointments"})
+		return
+	}
+
+	c.JSON(http.StatusOK, appointments)
+}

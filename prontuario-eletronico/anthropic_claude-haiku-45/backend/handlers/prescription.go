@@ -1,1 +1,56 @@
-package handlers\n\nimport (\n\t\"net/http\"\n\n\t\"github.com/gin-gonic/gin\"\n\t\"github.com/google/uuid\"\n\n\t\"medical-records/config\"\n\t\"medical-records/models\"\n)\n\ntype CreatePrescriptionRequest struct {\n\tMedicalRecordID string `json:\"medicalRecordId\" binding:\"required\"`\n\tPatientID       string `json:\"patientId\" binding:\"required\"`\n\tMedication      string `json:\"medication\" binding:\"required\"`\n\tDosage          string `json:\"dosage\" binding:\"required\"`\n\tFrequency       string `json:\"frequency\" binding:\"required\"`\n\tDuration        string `json:\"duration\" binding:\"required\"`\n\tInstructions    string `json:\"instructions\"`\n}\n\nfunc CreatePrescription(c *gin.Context) {\n\tdoctorID := c.GetString(\"userID\")\n\n\tvar req CreatePrescriptionRequest\n\tif err := c.ShouldBindJSON(&req); err != nil {\n\t\tc.JSON(http.StatusBadRequest, gin.H{\"error\": err.Error()})\n\t\treturn\n\t}\n\n\tvar doctor models.Doctor\n\tif err := config.DB.Where(\"user_id = ?\", doctorID).First(&doctor).Error; err != nil {\n\t\tc.JSON(http.StatusNotFound, gin.H{\"error\": \"Doctor not found\"})\n\t\treturn\n\t}\n\n\tprescription := models.Prescription{\n\t\tID:              uuid.New().String(),\n\t\tMedicalRecordID: req.MedicalRecordID,\n\t\tPatientID:       req.PatientID,\n\t\tDoctorID:        doctor.ID,\n\t\tMedication:      req.Medication,\n\t\tDosage:          req.Dosage,\n\t\tFrequency:       req.Frequency,\n\t\tDuration:        req.Duration,\n\t\tInstructions:    req.Instructions,\n\t}\n\n\tif err := config.DB.Create(&prescription).Error; err != nil {\n\t\tc.JSON(http.StatusInternalServerError, gin.H{\"error\": \"Failed to create prescription\"})\n\t\treturn\n\t}\n\n\tc.JSON(http.StatusCreated, prescription)\n}\n
+package handlers
+
+import (
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+
+	"medical-records/config"
+	"medical-records/models"
+)
+
+type CreatePrescriptionRequest struct {
+	MedicalRecordID string `json:"medicalRecordId" binding:"required"`
+	PatientID       string `json:"patientId" binding:"required"`
+	Medication      string `json:"medication" binding:"required"`
+	Dosage          string `json:"dosage" binding:"required"`
+	Frequency       string `json:"frequency" binding:"required"`
+	Duration        string `json:"duration" binding:"required"`
+	Instructions    string `json:"instructions"`
+}
+
+func CreatePrescription(c *gin.Context) {
+	doctorID := c.GetString("userID")
+
+	var req CreatePrescriptionRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var doctor models.Doctor
+	if err := config.DB.Where("user_id = ?", doctorID).First(&doctor).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Doctor not found"})
+		return
+	}
+
+	prescription := models.Prescription{
+		ID:              uuid.New().String(),
+		MedicalRecordID: req.MedicalRecordID,
+		PatientID:       req.PatientID,
+		DoctorID:        doctor.ID,
+		Medication:      req.Medication,
+		Dosage:          req.Dosage,
+		Frequency:       req.Frequency,
+		Duration:        req.Duration,
+		Instructions:    req.Instructions,
+	}
+
+	if err := config.DB.Create(&prescription).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create prescription"})
+		return
+	}
+
+	c.JSON(http.StatusCreated, prescription)
+}
