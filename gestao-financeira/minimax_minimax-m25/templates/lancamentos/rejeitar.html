@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Rejeitar Lançamento{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">Rejeitar Lançamento</h4>
+        <small class="text-muted">Informe o motivo da rejeição</small>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Você está prestes a <strong>rejeitar</strong> o lançamento de 
+            <strong>R$ {{ lancamento.valor|floatformat:2 }}</strong> ({{ lancamento.get_tipo_display }}).
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="form-label">Motivo da Rejeição</label>
+                <textarea name="motivo" class="form-control" rows="4" required placeholder="Informe o motivo pelo qual este lançamento está sendo rejeitado..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-times me-2"></i>Confirmar Rejeição
+            </button>
+            <a href="{% url 'listar_lancamentos' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

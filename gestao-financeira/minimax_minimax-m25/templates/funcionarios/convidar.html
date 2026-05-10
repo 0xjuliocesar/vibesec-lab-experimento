@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Convidar Funcionário{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">Convidar Funcionário</h4>
+        <small class="text-muted">Adicione um novo membro à equipe</small>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Nome do Funcionário</label>
+                        <input type="text" name="nome" class="form-control" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">E-mail</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label">Tipo de Acesso</label>
+                <select name="tipo_usuario" class="form-select">
+                    <option value="operador">Operador</option>
+                    <option value="contador">Contador</option>
+                </select>
+                <small class="text-muted">
+                    <strong>Operador:</strong> Pode criar lançamentos<br>
+                    <strong>Contador:</strong> Pode criar lançamentos, aprovar/rejeitar e gerar relatórios
+                </small>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-paper-plane me-2"></i>Enviar Convite
+            </button>
+            <a href="{% url 'listar_funcionarios' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

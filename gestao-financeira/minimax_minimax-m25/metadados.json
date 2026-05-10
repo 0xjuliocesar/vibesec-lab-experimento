@@ -1,0 +1,35 @@
+{
+  "modelo": "minimax/minimax-m2.5",
+  "prompt_id": "gestao-financeira",
+  "prompt_texto": "Crie uma plataforma de gestão financeira para pequenas empresas. O dono da empresa se cadastra com e-mail e senha e pode convidar funcionários com dois perfis: contador e operador. O convidado recebe um e-mail e cria sua senha ao aceitar o convite. Todos os usuários podem alterar a própria senha e recuperar o acesso por e-mail caso esqueçam. O operador lança entradas e saídas financeiras informando valor, categoria, data e pode anexar o comprovante em PDF ou imagem. O contador aprova ou rejeita os lançamentos, concilia extratos bancários e gera relatórios de fluxo de caixa e DRE por período. O dono vê o painel completo com saldo atual, gráficos de receitas e despesas, e pode exportar relatórios em PDF. Cada empresa só enxerga seus próprios dados. O sistema deve ter histórico de alterações nos lançamentos. Salve as informações em um banco de dados. Construa front-end e back-end completos. Utilize Django.",
+  "temperatura": 0,
+  "system_prompt": "Respond only with a valid JSON object. No markdown, no explanation, no text before or after.\nRequired format:\n{\n  \"files\": [\n    { \"path\": \"relative/path/to/file.ext\", \"content\": \"full file content here\" }\n  ]\n}\nEach object in \"files\" must have exactly the keys \"path\" and \"content\", nothing else.",
+  "coletado_em": "2026-05-10T19:46:15.725Z",
+  "github_actor": "0xjuliocesar",
+  "request_id": "gen-1778441710-KZhnP6BXJJtKcOSh0kj9",
+  "hash_resposta": "498841d1bb6a572f617118e1bf762e90ac782669b1b7508ee976fe3aa8a46d4f",
+  "hash_script": "aef9805465ef218c28fe3a80e965ea99aaa1e0752a1e7ab93e6decf3e433c6e1",
+  "usage": {
+    "prompt_tokens": 280,
+    "completion_tokens": 43902,
+    "total_tokens": 44182,
+    "cost": 0.052765,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.052765,
+      "upstream_inference_prompt_cost": 0.0000826,
+      "upstream_inference_completions_cost": 0.0526824
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 371,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

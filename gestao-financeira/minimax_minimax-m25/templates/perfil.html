@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Meu Perfil{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">Meu Perfil</h4>
+        <small class="text-muted">Gerencie suas informações</small>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Informações Pessoais</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Nome</label>
+                        <input type="text" name="nome" class="form-control" value="{{ funcionario.nome }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">E-mail</label>
+                        <input type="email" class="form-control" value="{{ funcionario.email }}" disabled>
+                        <small class="text-muted">O e-mail não pode ser alterado</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de Acesso</label>
+                        <input type="text" class="form-control" value="{{ funcionario.get_tipo_usuario_display }}" disabled>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Empresa</label>
+                        <input type="text" class="form-control" value="{{ funcionario.empresa.nome_empresa }}" disabled>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Salvar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Segurança</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Para alterar sua senha, utilize o formulário específico.
+                </p>
+                <a href="{% url 'alterar_senha' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-key me-2"></i>Alterar Senha
+                </a>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Informações da Conta</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <strong>Data de cadastro:</strong> {{ funcionario.created_at|date:"d/m/Y" }}
+                </p>
+                <p class="mb-0">
+                    <strong>Status:</strong> 
+                    {% if funcionario.is_active %}
+                        <span class="badge bg-success">Ativo</span>
+                    {% else %}
+                        <span class="badge bg-danger">Inativo</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Fluxo de Caixa{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">Fluxo de Caixa</h4>
+        <small class="text-muted">Evolução do saldo ao longo do tempo</small>
+    </div>
+    <div>
+        <a href="{% url 'exportar_relatorio_pdf' %}?tipo=fluxo&data_inicio={{ data_inicio }}&data_fim={{ data_fim }}" class="btn btn-danger">
+            <i class="fas fa-file-pdf me-2"></i>Exportar PDF
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Data Início</label>
+                <input type="date" name="data_inicio" class="form-control" value="{{ data_inicio }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Data Fim</label>
+                <input type="date" name="data_fim" class="form-control" value="{{ data_fim }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-filter me-2"></i>Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Totais -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="stat-card success">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label">Total Entradas</div>
+                    <div class="value">R$ {{ total_entradas|floatformat:2 }}</div>
+                </div>
+                <div class="icon"><i class="fas fa-arrow-up"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card danger">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label">Total Saídas</div>
+                    <div class="value">R$ {{ total_saidas|floatformat:2 }}</div>
+                </div>
+                <div class="icon"><i class="fas fa-arrow-down"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card primary">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label">Saldo do Período</div>
+                    <div class="value">R$ {{ saldo_periodo|floatformat:2 }}</div>
+                </div>
+                <div class="icon"><i class="fas fa-wallet"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráfico -->
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Saldo Acumulado</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="chartFluxoCaixa" height="80"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const ctx = document.getElementById('chartFluxoCaixa').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ datas|safe }},
+        datasets: [{
+            label: 'Saldo Acumulado',
+            data: {{ saldo_acumulado }},
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return 'R$ ' + value.toLocaleString('pt-BR');
+                    }
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

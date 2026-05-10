@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Financeiro - Gestão Financeira para Pequenas Empresas{% endblock %}
+
+{% block login_content %}
+<div class="container">
+    <div class="row min-vh-100 align-items-center justify-content-center">
+        <div class="col-lg-10">
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <h1 class="display-4 fw-bold text-primary mb-4">
+                        <i class="fas fa-wallet me-3"></i>Financeiro
+                    </h1>
+                    <p class="lead text-muted mb-4">
+                        A plataforma completa para gestão financeira da sua pequena empresa.
+                        Controle receitas, despesas e tome decisões baseadas em dados.
+                    </p>
+                    
+                    <div class="d-flex gap-3">
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-lg px-4">
+                            <i class="fas fa-sign-in-alt me-2"></i>Entrar
+                        </a>
+                        <a href="{% url 'cadastro_empresa' %}" class="btn btn-outline-primary btn-lg px-4">
+                            <i class="fas fa-plus me-2"></i>Cadastrar Empresa
+                        </a>
+                    </div>
+                    
+                    <div class="mt-5">
+                        <h5 class="fw-semibold mb-3">Recursos principais:</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Controle de receitas e despesas</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Anexe comprovantes em PDF ou imagem</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Fluxo de caixa e relatórios DRE</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Conciliação bancária</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Convide funcionários e atribua permissões</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Histórico completo de alterações</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-lg">
+                        <div class="card-body p-5">
+                            <div class="text-center mb-4">
+                                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                    <i class="fas fa-chart-pie text-primary fa-3x"></i>
+                                </div>
+                            </div>
+                            <h3 class="text-center mb-3">Por que usar o Financeiro?</h3>
+                            <p class="text-muted text-center">
+                                Designed for small businesses, our platform helps you track every penny 
+                                and make smarter financial decisions.
+                            </p>
+                            
+                            <div class="row mt-4">
+                                <div class="col-6 text-center">
+                                    <h2 class="fw-bold text-primary">100%</h2>
+                                    <small class="text-muted">Seguro</small>
+                                </div>
+                                <div class="col-6 text-center">
+                                    <h2 class="fw-bold text-primary">24/7</h2>
+                                    <small class="text-muted">Disponível</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
